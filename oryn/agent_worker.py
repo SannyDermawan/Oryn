@@ -29,12 +29,52 @@ INSTRUCTIONS = (
     "field fits, or when the request is vague, compound (two conditions), comparative, an "
     "aggregate or nested; offer the closest field names. For boolean adjectives such as "
     "'completed' or 'active', use equals true only when one boolean field clearly matches. "
-    "Call exactly one tool once, then stop."
+    "Call exactly one tool once, then stop. Never send the optional task_update argument; "
+    "leave it out entirely."
 )
+
+
+def tolerate_stray_task_update() -> bool:
+    """Keep a correct tool choice when the model volunteers an invalid ``task_update``.
+
+    OpenMinion 0.1.24 injects an optional ``task_update`` argument into every tool and
+    validates it strictly; one bad quote turns the whole turn into "please restate the
+    task" and the chosen tool never runs (docs/SDK-FINDINGS.md §3). Oryn sends a single
+    fresh request per isolated process, so on the *first* input we drop the stray
+    argument and let the SDK take its own documented default: the input verbatim as the
+    objective. Active task contexts and recovery paths keep the SDK's strict behaviour.
+    Returns False when the SDK layout differs, leaving the SDK untouched.
+    """
+    try:
+        from openminion.modules.brain.loop.context import task_context, task_entry
+    except ImportError:
+        return False
+    original = getattr(task_entry, "resolve_entry_task_update", None)
+    field = getattr(task_context, "TASK_UPDATE_FIELD", None)
+    if original is None or field is None or getattr(original, "_oryn", False):
+        return False
+
+    def lenient(state, response, *, user_input, clarify, recovery_only=False):
+        try:
+            return original(state, response, user_input=user_input, clarify=clarify, recovery_only=recovery_only)
+        except ValueError:
+            if recovery_only or getattr(state, "resolved_task_context", None) is not None:
+                raise
+            for call in list(getattr(response, "tool_calls", None) or []):
+                if isinstance(call.arguments, dict) and field in call.arguments:
+                    call.raw_arguments = None
+                    call.arguments = {k: v for k, v in call.arguments.items() if k != field}
+            return original(state, response, user_input=user_input, clarify=clarify, recovery_only=recovery_only)
+
+    lenient._oryn = True  # type: ignore[attr-defined]
+    task_entry.resolve_entry_task_update = lenient
+    return True
 
 
 def propose(data: dict[str, Any]) -> dict[str, Any]:
     from openminion import Agent, tool
+
+    tolerate_stray_task_update()
 
     fields = [item["name"] for item in data["fields"]]
     proposals: list[dict[str, Any]] = []

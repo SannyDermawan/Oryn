@@ -177,3 +177,51 @@ def test_unknown_api_route_is_json_404():
 
 def test_worker_module_importable():
     assert "exactly one" in agent_worker.INSTRUCTIONS
+
+
+def test_anchor_send_signs_with_lowercase_contract(monkeypatch):
+    pytest.importorskip("eth_account")
+    import asyncio
+
+    from oryn import anchor
+    from oryn.evaluator import compare
+
+    monkeypatch.setenv("ORYN_ANCHOR_CONTRACT", "0x5617ca05a778dd09d7181cdf016569036d454c0f")
+    monkeypatch.setenv("ORYN_ANCHOR_RPC", "http://rpc.invalid")
+    monkeypatch.setenv("ORYN_ANCHOR_PRIVATE_KEY", "0x" + "11" * 32)
+    sent = {}
+
+    async def fake_rpc(client, url, method, params):
+        sent[method] = params
+        return {"eth_getTransactionCount": "0x0", "eth_estimateGas": "0x5208", "eth_gasPrice": "0x5f5e100",
+                "eth_sendRawTransaction": "0x" + "ab" * 32, "eth_call": "0x" + "00" * 32}[method]
+
+    monkeypatch.setattr(anchor, "_rpc", fake_rpc)
+    result = compare([{"a": 1}], [{"a": 2}], {"op": "equals", "field": "a", "value": 1})
+    receipt = asyncio.run(anchor.send(result))
+    assert receipt["txHash"] == "0x" + "ab" * 32
+    assert receipt["explorerUrl"].endswith(receipt["txHash"])
+    assert sent["eth_sendRawTransaction"][0].startswith("0x02")  # EIP-1559 typed tx
+
+
+def test_anchor_points_to_existing_receipt(monkeypatch):
+    pytest.importorskip("eth_account")
+    import asyncio
+
+    from oryn import anchor
+    from oryn.evaluator import compare
+
+    monkeypatch.setenv("ORYN_ANCHOR_CONTRACT", "0x5617ca05a778dd09d7181cdf016569036d454c0f")
+    monkeypatch.setenv("ORYN_ANCHOR_RPC", "http://rpc.invalid")
+    monkeypatch.setenv("ORYN_ANCHOR_PRIVATE_KEY", "0x" + "11" * 32)
+    methods = []
+
+    async def fake_rpc(client, url, method, params):
+        methods.append(method)
+        return {"eth_call": "0x" + "00" * 31 + "01", "eth_getLogs": [{"transactionHash": "0x" + "cd" * 32}]}[method]
+
+    monkeypatch.setattr(anchor, "_rpc", fake_rpc)
+    result = compare([{"a": 1}], [{"a": 2}], {"op": "equals", "field": "a", "value": 1})
+    receipt = asyncio.run(anchor.send(result))
+    assert receipt["alreadyAnchored"] is True and receipt["txHash"] == "0x" + "cd" * 32
+    assert "eth_sendRawTransaction" not in methods

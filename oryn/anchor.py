@@ -78,14 +78,36 @@ def calldata(result: dict[str, Any]) -> bytes:
     ])
 
 
+EVENT = "ReportAnchored(bytes32,bytes32,address,uint8,uint16,uint16,uint16,uint16)"
+
+
+async def existing(client: httpx.AsyncClient, rpc: str, to: str, digest: str) -> str | None | bool:
+    """Return the original tx hash if ``digest`` is already anchored, True if anchored but the
+    log lookup failed, or None when it is not anchored yet."""
+    from eth_utils import keccak
+
+    selector = keccak(text="isAnchored(bytes32)")[:4].hex()
+    answer = await _rpc(client, rpc, "eth_call", [{"to": to, "data": "0x" + selector + digest[2:]}, "latest"])
+    if int(answer, 16) == 0:
+        return None
+    try:
+        logs = await _rpc(client, rpc, "eth_getLogs", [{
+            "address": to, "fromBlock": hex(int(os.getenv("ORYN_ANCHOR_FROM_BLOCK", "0"))), "toBlock": "latest",
+            "topics": ["0x" + keccak(text=EVENT).hex(), digest],
+        }])
+        return logs[0]["transactionHash"] if logs else True
+    except (AnchorError, httpx.HTTPError, KeyError, IndexError):
+        return True
+
+
 async def _rpc(client: httpx.AsyncClient, url: str, method: str, params: list[Any]) -> Any:
     reply = await client.post(url, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
     reply.raise_for_status()
     data = reply.json()
     if "error" in data:
         message = str(data["error"].get("message", "RPC error"))
-        if "AlreadyAnchored" in message or "0x" in message and "revert" in message.lower():
-            raise AnchorError("This receipt is already anchored or was rejected by the contract.", 409)
+        if "AlreadyAnchored" in message or "revert" in message.lower():
+            raise AnchorError("The registry contract rejected this receipt.", 409)
         if "insufficient funds" in message.lower():
             raise AnchorError("The anchoring wallet needs Arbitrum Sepolia ETH.", 503)
         raise AnchorError("The chain RPC rejected the transaction.", 502)
@@ -95,22 +117,32 @@ async def _rpc(client: httpx.AsyncClient, url: str, method: str, params: list[An
 async def send(result: dict[str, Any]) -> dict[str, Any]:
     """Sign and broadcast one anchor transaction. Returns the tx hash and explorer URL."""
     from eth_account import Account
+    from eth_utils import to_checksum_address
 
     cfg = settings()
     if not cfg["enabled"]:
         raise AnchorError("On-chain anchoring is not configured on this server.", 503)
     rpc = os.environ["ORYN_ANCHOR_RPC"]
+    to = to_checksum_address(cfg["contract"])
     account = Account.from_key(os.environ["ORYN_ANCHOR_PRIVATE_KEY"])
     data = "0x" + calldata(result).hex()
+    digest = report_hash(result)
     async with httpx.AsyncClient(timeout=20) as client:
-        tx: dict[str, Any] = {"from": account.address, "to": cfg["contract"], "data": data}
+        # Same data + same rule = same hash. Every visitor who runs Task #42 produces the
+        # receipt that is already on-chain, so point at it instead of sending a doomed tx.
+        found = await existing(client, rpc, to, digest)
+        if found is not None:
+            tx_hash = found if isinstance(found, str) else None
+            return {"txHash": tx_hash, "explorerUrl": f"{cfg['explorer']}/tx/{tx_hash}" if tx_hash else f"{cfg['explorer']}/address/{to}",
+                    "contract": cfg["contract"], "chainId": cfg["chainId"], "reportHash": digest, "alreadyAnchored": True}
+        tx: dict[str, Any] = {"from": account.address, "to": to, "data": data}
         nonce, gas, price = (
             await _rpc(client, rpc, "eth_getTransactionCount", [account.address, "pending"]),
             await _rpc(client, rpc, "eth_estimateGas", [tx]),
             await _rpc(client, rpc, "eth_gasPrice", []),
         )
         signed = account.sign_transaction({
-            "to": cfg["contract"], "data": data, "value": 0, "chainId": cfg["chainId"],
+            "to": to, "data": data, "value": 0, "chainId": cfg["chainId"],
             "nonce": int(nonce, 16), "gas": int(int(gas, 16) * 1.25),
             "maxFeePerGas": int(price, 16) * 2, "maxPriorityFeePerGas": 0,
         })
