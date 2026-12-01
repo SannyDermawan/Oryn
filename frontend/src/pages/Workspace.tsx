@@ -4,6 +4,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { Guide, plainSummary, verdictIcon, type GuideState } from '../components/Guide'
 import { JsonEditor } from '../components/JsonEditor'
 import { Mark } from '../components/Logo'
 import { ResultPanel } from '../components/ResultPanel'
@@ -184,10 +185,32 @@ export default function Workspace() {
   const runFresh = run.state === 'done' && run.data.revision === revision && draft !== null && JSON.stringify(run.rule) === JSON.stringify(draft.rule)
   const stale = run.state === 'done' && !runFresh
 
-  const confirmAndRun = async () => {
-    if (!draft || !ruleFresh || !inputsValid || parsed.before.state !== 'valid' || parsed.after.state !== 'valid') return
+  const confirmAndRun = () => {
+    if (!draft || !ruleFresh) return
+    void execute(draft.rule)
+  }
+
+  /** The user explicitly confirms the same rule again for the edited data (no model call). */
+  const rerunSameRule = () => {
+    if (!draft || !inputsValid) return
+    setDraft({ ...draft, revision: revRef.current })
+    void execute(draft.rule)
+  }
+
+  /** Demo helper: set each failing After item to the expected value, so the verdict can flip. */
+  const fixableCount = run.state === 'done' && run.rule.op === 'equals' ? run.data.after.evidence.length : 0
+  const fixAfter = () => {
+    if (run.state !== 'done' || run.rule.op !== 'equals' || parsed.after.state !== 'valid') return
+    const rule = run.rule
+    const items = parsed.after.value.map((item) => ({ ...item }))
+    for (const ev of run.data.after.evidence) if (items[ev.index]) items[ev.index][rule.field] = rule.value
+    editSide('after', JSON.stringify(items, null, 2))
+    setAnnounce(`Changed ${run.data.after.evidence.length} item(s) in After so "${rule.field}" equals ${JSON.stringify(rule.value)}. The old result is now out of date.`)
+  }
+
+  const execute = async (rule: Rule) => {
+    if (!inputsValid || parsed.before.state !== 'valid' || parsed.after.state !== 'valid') return
     const rev = revRef.current
-    const rule = draft.rule
     setRun({ state: 'loading' })
     setAnnounce('Running the confirmed rule on both snapshots…')
     try {
@@ -225,7 +248,7 @@ export default function Workspace() {
     try {
       const data = await api.anchor(run.data.reportHash)
       setAnchor({ state: 'done', data })
-      setAnnounce('Receipt anchored on Arbitrum Sepolia.')
+      setAnnounce(data.alreadyAnchored ? 'This result is already recorded on-chain.' : 'Receipt anchored on Arbitrum Sepolia.')
     } catch (e) {
       setAnchor({ state: 'error', message: (e as ApiError).message })
     }
@@ -252,6 +275,75 @@ export default function Workspace() {
     ? parsed.before.state === 'empty' || parsed.after.state === 'empty' ? 'Add both responses to continue.' : 'Fix the highlighted response to continue.'
     : tooManyFields ? 'Use at most 100 distinct fields across both responses.'
     : !expectation.trim() ? 'Write one expectation to continue.' : expectation.length > 500 ? 'Keep the expectation under 500 characters.' : ''
+
+  // ------------------------------------------------------------------ guide (what is happening + one next action)
+  const isExample = snap.before.source === 'demo' || snap.before.source === 'edited' || snap.after.source === 'edited'
+  const guide: GuideState = (() => {
+    if (run.state === 'loading') return { step: 3, tone: 'mint', icon: ListChecks, busy: true, title: 'Checking every item on both sides…', body: 'Plain Python applies your confirmed rule to the Before and After responses. No AI is involved in this step.' }
+    if (run.state === 'done' && runFresh) {
+      const v = run.data.verdict
+      const bad = v === 'Regression detected' || v === 'Fails in both versions'
+      return {
+        step: 4, tone: bad ? 'coral' : v === 'Inconclusive' ? 'amber' : 'mint', icon: verdictIcon(v), title: v,
+        body: <>{plainSummary(run.data)}{fixableCount > 0 && isExample && <> <b>Try the fix:</b> correct the failing item{fixableCount > 1 ? 's' : ''} and watch the verdict change.</>}</>,
+        actions: <>
+          {fixableCount > 0 && <button className="btn btn-mint" onClick={fixAfter}><Wand2 aria-hidden="true" /> Fix {fixableCount === 1 ? 'the failing item' : `${fixableCount} failing items`}</button>}
+          <button className={`btn ${fixableCount > 0 ? 'btn-ghost' : 'btn-mint'}`} onClick={copyReport}>{copy === 'ok' ? <Check aria-hidden="true" /> : <ClipboardCopy aria-hidden="true" />} {copy === 'ok' ? 'Copied' : 'Copy PR report'}</button>
+        </>,
+      }
+    }
+    if (stale && draft) return {
+      step: 3, tone: 'amber', icon: TriangleAlert, title: 'You changed the data, so the old verdict is out of date',
+      body: <>Oryn never shows a result for data it did not check. Run the same rule again (<span className="mono">{ruleExact(draft.rule)}</span>), or ask the agent to interpret your sentence again.</>,
+      actions: <>
+        <button className="btn btn-mint" onClick={rerunSameRule} disabled={!inputsValid}><RotateCcw aria-hidden="true" /> Re-run same rule</button>
+        <button className="btn btn-ghost" onClick={() => interpret()} disabled={!canInterpret || retryIn > 0 || interp.state === 'loading'}><Sparkles aria-hidden="true" /> Interpret again</button>
+      </>,
+    }
+    if (interp.state === 'loading') return { step: 2, tone: 'mint', icon: Sparkles, busy: true, title: 'The OpenMinion agent is reading your sentence…', body: <>It sees only your expectation and the {fields.length} field names with their types — never the values. Usually 5–15 seconds.</> }
+    if (interp.state === 'error' && interp.revision === revision) {
+      const quota = interp.error.status === 429
+      return {
+        step: 2, tone: 'amber', icon: TriangleAlert,
+        title: quota ? 'The AI quota is cooling down' : interp.error.status === 504 ? 'The model took too long' : 'The model could not answer this time',
+        body: quota
+          ? <>The free model tier allows about one interpretation per minute.{retryIn > 0 ? <> Retry in <b className="tabular">{retryIn}s</b>, or</> : ' Retry now, or'} pick the rule yourself — the check itself never needs AI.</>
+          : <>{interp.error.message} Your draft is safe. Retry, or pick the rule yourself.</>,
+        actions: <>
+          <button className="btn btn-mint" onClick={() => interpret()} disabled={retryIn > 0}><RotateCcw aria-hidden="true" /> {retryIn > 0 ? `Retry in ${retryIn}s` : 'Retry'}</button>
+          <button className="btn btn-ghost" onClick={() => setManual(true)}><Wand2 aria-hidden="true" /> Choose rule myself</button>
+        </>,
+      }
+    }
+    if (interp.state === 'done' && interp.data.kind === 'clarify' && interp.revision === revision) return {
+      step: 2, tone: 'amber', icon: CircleHelp, title: 'The agent needs one answer',
+      body: <>“{interp.data.question}” Pick a field in the panel on the right, or rewrite your sentence.</>,
+    }
+    if (draft && ruleFresh) return {
+      step: 3, tone: 'mint', icon: ListChecks, title: 'Check the rule, then run it',
+      body: <>{draft.origin === 'model' ? 'The agent proposed' : 'You chose'}: <b>{ruleHuman(draft.rule)}</b> Nothing runs until you confirm. You can change the field, check or value on the right first.</>,
+      actions: <button className="btn btn-mint" onClick={confirmAndRun}><ListChecks aria-hidden="true" /> Confirm &amp; run</button>,
+    }
+    if (inputsValid && !expectation.trim()) return {
+      step: 2, tone: 'neutral', icon: Sparkles, title: 'Write what should always be true',
+      body: <>One sentence in plain English, e.g. <i>“Every returned task must be completed.”</i></>,
+      actions: <button className="btn btn-mint" onClick={() => expectationRef.current?.focus()}>Write expectation</button>,
+    }
+    if (inputsValid) return {
+      step: 2, tone: 'neutral', icon: Sparkles,
+      title: isExample ? 'Both responses returned HTTP 200 — but are they still right?' : 'Turn your sentence into a strict rule',
+      body: <>Your expectation: <b>“{expectation.trim()}”</b> Press <b>Interpret rule</b>: the OpenMinion agent proposes one exact check, and you confirm it before anything runs.</>,
+      actions: <button className="btn btn-mint" onClick={() => interpret()} disabled={!canInterpret}><Sparkles aria-hidden="true" /> Interpret rule</button>,
+    }
+    return {
+      step: 1, tone: 'neutral', icon: FileJson, title: 'Does your API still behave after a change?',
+      body: <>Oryn compares two JSON responses from the same endpoint — <b>Before</b> and <b>After</b> a change — against one rule written in plain English. Both can return HTTP 200 and still break. Start with the ready-made example, or paste your own arrays below.</>,
+      actions: <>
+        <button className="btn btn-mint" onClick={() => requestExample('tasks')} disabled={loading !== null && !loading.error}><FileJson aria-hidden="true" /> Load Task #42 example</button>
+        <button className="btn btn-ghost" onClick={() => document.getElementById('editor-before')?.focus()}>Paste my own</button>
+      </>,
+    }
+  })()
 
   // ------------------------------------------------------------------ render
   return (
@@ -304,6 +396,8 @@ export default function Workspace() {
             </div>
           )}
 
+          <Guide state={guide} />
+
           {/* ---------------------------------------------------------- request bar */}
           <form className="ws-bar" onSubmit={(e) => { e.preventDefault(); if (!primary.disabled) primary.onClick() }}>
             <label htmlFor="expectation" className="ws-bar-label mono">EXPECT</label>
@@ -331,19 +425,6 @@ export default function Workspace() {
           </p>
           {(interp.state === 'loading' || run.state === 'loading') && <div className="ws-progress" aria-hidden="true"><span /></div>}
 
-          {/* ---------------------------------------------------------- stepper */}
-          <ol className="ws-steps" aria-label="Progress">
-            {(['responses', 'rule', 'results'] as const).map((k, i) => {
-              const order = { responses: 0, rule: 1, results: 2 }
-              const state = order[step] > i ? 'done' : order[step] === i ? 'current' : 'todo'
-              return (
-                <li key={k} className={`is-${state}`} aria-current={state === 'current' ? 'step' : undefined}>
-                  <span className="n tabular">{state === 'done' ? <Check aria-hidden="true" /> : i + 1}</span>
-                  {k === 'responses' ? 'Responses' : k === 'rule' ? 'Confirm rule' : 'Results'}
-                </li>
-              )
-            })}
-          </ol>
 
           {loading && (
             <div className={`load-bar ${loading.error ? 'is-error' : ''}`} role={loading.error ? 'alert' : 'status'}>
@@ -364,7 +445,7 @@ export default function Workspace() {
                     <div className="pane-head">
                       <div className="pane-title">
                         <h2>{side === 'before' ? 'Before' : 'After'}</h2>
-                        <span className="pane-role">{side === 'before' ? 'baseline' : 'candidate'}</span>
+                        <span className="pane-role">{side === 'before' ? 'old version' : 'new version'}</span>
                       </div>
                       <span className={`pane-src src-${s.source}`}>{sourceLabel(s, p)}</span>
                       <div className="pane-tools">
@@ -438,6 +519,7 @@ export default function Workspace() {
                   onConfirm={confirmAndRun}
                   running={run.state === 'loading'}
                   onReinterpret={() => interpret()}
+                  ran={runFresh}
                   canInterpret={canInterpret}
                 />
               ) : (
@@ -468,7 +550,7 @@ export default function Workspace() {
                         </button>
                         {cfg?.anchor.enabled && (
                           <button className="btn btn-quiet" onClick={anchorReceipt} disabled={!runFresh || anchor.state === 'loading' || anchor.state === 'done'}>
-                            {anchor.state === 'loading' ? <Loader2 className="spin" aria-hidden="true" /> : <ShieldCheck aria-hidden="true" />} Anchor receipt
+                            {anchor.state === 'loading' ? <Loader2 className="spin" aria-hidden="true" /> : <ShieldCheck aria-hidden="true" />} Anchor on-chain
                           </button>
                         )}
                       </>
@@ -482,7 +564,7 @@ export default function Workspace() {
                     </div>
                   )}
                   {anchor.state === 'done' && (
-                    <p className="anchor-ok"><ShieldCheck aria-hidden="true" /> Receipt anchored on {cfg?.anchor.network}. <a href={anchor.data.explorerUrl} target="_blank" rel="noreferrer">View transaction</a></p>
+                    <p className="anchor-ok"><ShieldCheck aria-hidden="true" /> {anchor.data.alreadyAnchored ? <>This exact result (same report hash) is already recorded on {cfg?.anchor.network}. No new transaction was needed.</> : <>Receipt anchored on {cfg?.anchor.network}.</>} <a href={anchor.data.explorerUrl} target="_blank" rel="noreferrer">{anchor.data.txHash ? "View transaction" : "View contract"}</a></p>
                   )}
                   {anchor.state === 'error' && <p className="anchor-err" role="alert">{anchor.message}</p>}
                   <p className="run-meta mono">request {run.data.requestId} · {run.data.durationMs.toFixed(2)} ms · rule {ruleExact(run.data.rule)}</p>
@@ -567,7 +649,8 @@ function RuleFields({ rule, fields, onChange, idPrefix }: { rule: Rule; fields: 
   )
 }
 
-function ProposedRule({ draft, fresh, fields, onChange, onConfirm, running, onReinterpret, canInterpret }: {
+function ProposedRule({ draft, fresh, fields, onChange, onConfirm, running, onReinterpret, canInterpret, ran = false }: {
+  ran?: boolean
   draft: RuleSource; fresh: boolean; fields: { name: string; types: JsonType[] }[]; onChange: (r: Rule) => void; onConfirm: () => void; running: boolean; onReinterpret: () => void; canInterpret: boolean
 }) {
   return (
@@ -580,7 +663,9 @@ function ProposedRule({ draft, fresh, fields, onChange, onConfirm, running, onRe
       <p className="rule-human">{ruleHuman(draft.rule)}</p>
       <p className="rule-exact mono" aria-label="Exact rule">{JSON.stringify(draft.rule)}</p>
       <RuleFields rule={draft.rule} fields={fields} onChange={onChange} idPrefix="proposal" />
-      {fresh ? (
+      {fresh && ran ? (
+        <p className="rule-ran" role="status"><Check aria-hidden="true" /> Confirmed and checked on both responses. Change the rule above to try another check.</p>
+      ) : fresh ? (
         <button className="btn btn-mint rule-confirm" onClick={onConfirm} disabled={running}>
           {running ? <Loader2 className="spin" aria-hidden="true" /> : <ListChecks aria-hidden="true" />} {running ? 'Running…' : 'Confirm & run'}
         </button>

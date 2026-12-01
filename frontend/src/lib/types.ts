@@ -64,4 +64,4 @@ export type ServerConfig = {
   anchor: { enabled: boolean; contract: string | null; chainId: number; explorer: string; network: string }
 }
 
-export type AnchorReceipt = { txHash: string; explorerUrl: string; contract: string; chainId: number; reportHash: string }
+export type AnchorReceipt = { txHash: string | null; explorerUrl: string; contract: string; chainId: number; reportHash: string; alreadyAnchored?: boolean }

@@ -1,0 +1,12 @@
+.venv
+.env
+.openminion
+frontend/node_modules
+frontend/dist
+contracts/out
+contracts/cache
+contracts/lib
+archive
+**/__pycache__
+.pytest_cache
+.ruff_cache
