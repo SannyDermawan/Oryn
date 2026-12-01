@@ -1,0 +1,16 @@
+__pycache__/
+.venv/
+.env
+.openminion/
+*.sqlite*
+agents.json
+frontend/node_modules/
+frontend/dist/
+contracts/out/
+contracts/cache/
+.pytest_cache/
+.ruff_cache/
+.claude/settings.local.json
+contracts/broadcast/*/31337/
+*.log
+.claude/
