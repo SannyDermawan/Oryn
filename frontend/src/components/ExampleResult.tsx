@@ -1,7 +1,5 @@
-import { ArrowUpRight, ChevronDown, FileJson, ListChecks, RotateCcw, Search, Sparkles } from 'lucide-react'
+import { ChevronDown, FileJson, ListChecks, RotateCcw, Search, Wand2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { links } from '../config'
 import type { Rule } from '../lib/types'
 import { useInView, usePrefersReducedMotion } from './motion'
 import { ResultPanel, type ResultLike } from './ResultPanel'
@@ -58,16 +56,15 @@ export function ExampleResult() {
 
   return (
     <div className="preview" ref={ref}>
-      <div className="preview-glow" aria-hidden="true" />
       <figure className="preview-frame" aria-labelledby="example-caption">
         <div className="pv-top">
           <span className="pv-brand">ORYN</span>
           <span className="pv-search"><Search aria-hidden="true" /><span>Every returned task must be completed.</span></span>
-          <span className="pv-label"><span className="dot" aria-hidden="true" />Example result</span>
+          <span className="pv-label">Example result</span>
         </div>
         <div className="pv-body">
           <div className="pv-rail" aria-hidden="true">
-            <FileJson /><Sparkles /><ListChecks />
+            <FileJson /><Wand2 /><ListChecks />
           </div>
           <div className="pv-main">
             <div className="pv-bar">
@@ -93,10 +90,6 @@ export function ExampleResult() {
           <button className="btn btn-quiet" onClick={play}><RotateCcw aria-hidden="true" /> Replay</button>
         </figcaption>
       </figure>
-      <Link to={links.tryExample} className="preview-orb" aria-label="Open this example in the app">
-        <span className="orb-spark" aria-hidden="true" />
-        <span className="orb-core"><ArrowUpRight aria-hidden="true" /></span>
-      </Link>
     </div>
   )
 }

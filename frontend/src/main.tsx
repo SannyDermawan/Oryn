@@ -1,5 +1,4 @@
 import '@fontsource-variable/inter'
-import '@fontsource-variable/plus-jakarta-sans'
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
 import '@fontsource/ibm-plex-mono/600.css'
@@ -30,8 +29,8 @@ function NotFound() {
   return (
     <main className="notfound">
       <p className="mono">404</p>
-      <h1 className="display display-lg">This page returned nothing useful.</h1>
-      <a className="btn btn-glass" href="/">Back to Oryn</a>
+      <h1 className="section-title">This page returned nothing useful</h1>
+      <a className="btn btn-secondary" href="/">Back to Oryn</a>
     </main>
   )
 }

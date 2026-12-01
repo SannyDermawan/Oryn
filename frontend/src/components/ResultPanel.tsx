@@ -107,14 +107,16 @@ function Row({ ev, rule, stage }: { ev: Evidence; rule: Rule; stage: number }) {
   const actual = ev.actual === undefined ? 'missing' : rule.op === 'type' ? (ev.actualType ?? typeof ev.actual) : fmt(ev.actual)
   return (
     <tr>
-      <td data-label="Item" className="mono tabular">{ev.id !== undefined ? <>id <b>{fmt(ev.id)}</b></> : <>#{ev.index}</>}</td>
+      <td data-label="Item" className="mono tabular"><span>{ev.id !== undefined ? <>id <b>{fmt(ev.id)}</b></> : <>#{ev.index}</>}</span></td>
       <td data-label="Path" className="mono">
         <span className={`path ${stage >= 3 ? 'is-shown' : ''}`}>{ev.path}</span>
       </td>
       <td data-label="Expected" className="mono"><span className={`val val-exp ${stage === 1 ? 'is-lit' : ''}`}>{expected}</span></td>
       <td data-label="Actual" className="mono">
-        <span className={`val val-act ${stage === 2 ? 'is-lit' : ''} ${stage >= 2 ? 'is-hot' : ''}`}>{actual}</span>
-        <span className="reason">{ev.reason}</span>
+        <span>
+          <span className={`val val-act ${stage === 2 ? 'is-lit' : ''} ${stage >= 2 ? 'is-hot' : ''}`}>{actual}</span>
+          <span className="reason">{ev.reason}</span>
+        </span>
       </td>
     </tr>
   )

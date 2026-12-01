@@ -1,9 +1,8 @@
-import { Braces, Check, ChevronRight, ClipboardCopy, Clock3, Copy, FileJson, GitPullRequest, Hash, KeyRound, ListChecks, Plus, Route, ShieldCheck, Sparkles, Type } from 'lucide-react'
+import { Check, ClipboardCopy, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExampleResult } from '../components/ExampleResult'
 import { Footer } from '../components/Footer'
-import { Marquee, Meteors, Reveal, Spotlight, useInView } from '../components/motion'
 import { Nav } from '../components/Nav'
 import { links } from '../config'
 
@@ -13,123 +12,113 @@ Before: 2 of 2 passed. After: 1 of 2 passed.
 
 - After /1/completed (id 42): expected true, got false.`
 
-const CAUGHT = [
-  ['completed', 'true', 'false'],
-  ['status', '"paid"', '"pending"'],
-  ['price', '19', '"19"'],
-  ['email', '"a@b.co"', 'missing'],
-  ['deleted_at', 'null', '"2026-11-30"'],
-  ['is_admin', 'false', '0'],
-  ['currency', '"EUR"', '"eur"'],
-  ['retries', '3', 'null'],
+/** Real shapes of regressions that still answer 200; each one is checkable with one rule. */
+const HIDDEN = [
+  { field: 'completed', before: 'true', after: 'false', rule: 'completed equals true' },
+  { field: 'status', before: '"paid"', after: '"pending"', rule: 'status equals "paid"' },
+  { field: 'price', before: '19', after: '"19"', rule: 'price type number' },
+  { field: 'email', before: '"a@b.co"', after: 'missing', rule: 'email exists' },
 ]
 
-function Heading({ children, as: Tag = 'h2', className = '' }: { children: string; as?: 'h1' | 'h2' | 'h3'; className?: string }) {
-  return <Tag className={`display ${className}`}>{children}</Tag>
+function Ptr({ children }: { children: string }) {
+  return <code className="ptr">{children}</code>
+}
+
+function Hero() {
+  return (
+    <section className="hero" aria-labelledby="hero-h">
+      <div className="container hero-copy">
+        <h1 id="hero-h" className="hero-title"><span>Your API returns 200.</span> <span>Does it still work?</span></h1>
+        <p className="hero-sub">
+          Paste two JSON responses, confirm the rule an OpenMinion agent proposes, and copy proof of every item that broke your expectation.
+        </p>
+        <div className="hero-actions">
+          <Link to={links.tryExample} className="btn btn-primary">Try live example</Link>
+          <Link to={links.paste} className="btn btn-secondary">Use my responses</Link>
+        </div>
+      </div>
+      <div className="container">
+        <ExampleResult />
+      </div>
+    </section>
+  )
+}
+
+function Hidden() {
+  return (
+    <section className="hidden-strip" aria-labelledby="hidden-h">
+      <div className="container">
+        <h2 id="hidden-h" className="strip-title">What a 200 can hide</h2>
+        <ul className="hidden-list">
+          {HIDDEN.map((h) => (
+            <li key={h.field}>
+              <span className="hl-change mono">
+                <span className="hl-field">{h.field}</span>
+                <span className="hl-before">{h.before}</span>
+                <span className="hl-arrow" aria-label="became">→</span>
+                <span className="hl-after">{h.after}</span>
+              </span>
+              <span className="hl-rule">caught by <span className="mono">{h.rule}</span></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
 }
 
 const STEPS = [
   {
-    icon: FileJson,
-    title: 'Paste two responses',
-    text: 'Before is your baseline, After is the candidate. Both answered 200. Oryn counts items and lists every field it sees.',
-    visual: (
-      <div className="step-vis step-vis-1">
-        <div className="sv-file"><span>Before</span><b className="mono">200 · 2 items</b></div>
-        <div className="sv-file"><span>After</span><b className="mono">200 · 2 items</b></div>
-        <div className="sv-fields mono"><span>id · number</span><span>completed · boolean</span></div>
+    title: 'Load two responses',
+    text: 'The example fetches the old and new build of the same endpoint. Both answer 200, so nothing looks wrong yet.',
+    art: (
+      <div className="art art-requests mono">
+        <p><span><span className="m">GET</span> /tasks/before</span><span><span className="ok">200</span> <span className="d">2 items</span></span></p>
+        <p><span><span className="m">GET</span> /tasks/after</span><span><span className="ok">200</span> <span className="d">2 items</span></span></p>
       </div>
     ),
   },
   {
-    icon: Sparkles,
     title: 'Confirm one rule',
-    text: 'Write the expectation in plain English. The OpenMinion agent proposes one strict rule; you correct it before anything runs.',
-    visual: (
-      <div className="step-vis step-vis-2">
-        <p className="sv-quote">“Every returned task must be completed.”</p>
-        <div className="sv-rule mono"><span>completed</span><span className="op">equals</span><span className="lit">true</span></div>
-        <span className="sv-confirm"><Check aria-hidden="true" /> Confirm &amp; run</span>
+    text: 'You write the expectation in plain English. The OpenMinion agent proposes one strict check, and its approval gate holds it until you confirm.',
+    art: (
+      <div className="art art-rule">
+        <p className="said">“Every returned task must be completed.”</p>
+        <p className="mono became"><span className="d">proposed</span> completed equals true</p>
+        <p className="held"><Check aria-hidden="true" /> Held for your confirmation</p>
       </div>
     ),
   },
   {
-    icon: GitPullRequest,
-    title: 'Copy the evidence',
-    text: 'Get the verdict and counts first, then the exact JSON Pointer of every failing item, ready to paste into the pull request.',
-    visual: (
-      <div className="step-vis step-vis-3">
-        <div className="sv-verdict"><span className="dot" />Regression detected</div>
-        <div className="sv-ev mono"><span>/1/completed</span><span>id 42</span><span className="exp">true</span><span className="act">false</span></div>
-        <span className="sv-copy"><Copy aria-hidden="true" /> Copy report</span>
+    title: 'Fix it and run again',
+    text: 'Change the failing value. The old verdict is marked out of date until you run the same rule again.',
+    art: (
+      <div className="art art-rerun mono">
+        <p><span className="d">After</span> <code className="ptr">/1/completed</code> <s className="was">false</s> true</p>
+        <p className="pass">Expectation preserved <span className="d">2/2 · 2/2</span></p>
       </div>
     ),
   },
 ]
 
 function HowItWorks() {
-  const [step, setStep] = useState(0)
-  const Icon = STEPS[step].icon
   return (
-    <section id="how-it-works" className="section how" aria-labelledby="how-h">
-      <div className="container how-grid">
-        <div className="how-copy">
-          <Reveal>
-            <h2 id="how-h" className="display display-md">Three steps, one Task #42</h2>
-            <p className="lede">The demo API marks task 42 as done in the old build and not done in the new one. Both builds still answer 200.</p>
-          </Reveal>
-          <div className="how-tabs" role="tablist" aria-label="How Oryn works" aria-orientation="vertical">
-            {STEPS.map((s, i) => (
-              <button
-                key={s.title}
-                role="tab"
-                aria-selected={step === i}
-                aria-controls="how-panel"
-                id={`how-tab-${i}`}
-                className={step === i ? 'is-active' : ''}
-                onClick={() => setStep(i)}
-                onKeyDown={(e) => {
-                  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                    e.preventDefault()
-                    const n = (i + (e.key === 'ArrowDown' ? 1 : 2)) % 3
-                    setStep(n)
-                    document.getElementById(`how-tab-${n}`)?.focus()
-                  }
-                }}
-              >
-                <s.icon aria-hidden="true" /> <span className="tabular">{i + 1}.</span> {s.title}
-              </button>
-            ))}
-          </div>
-          <div className="how-text" id="how-panel" role="tabpanel" aria-labelledby={`how-tab-${step}`}>
-            {STEPS.map((s, i) => (
-              <p key={s.title} className={step === i ? 'is-active' : ''} aria-hidden={step !== i}>{s.text}</p>
-            ))}
-          </div>
-        </div>
-        <div className="how-stage" aria-hidden="true">
-          <div className="grid-bg" />
-          <div className="how-halo" />
-          <div className="how-icon"><span className="orb-spark" /><Icon /></div>
+    <section id="how-it-works" className="section" aria-labelledby="how-h">
+      <div className="container">
+        <header className="section-head">
+          <h2 id="how-h" className="section-title">How it works</h2>
+          <p className="section-sub">Task #42 is done in the old build and not done in the new one. Here is the whole check, start to finish.</p>
+        </header>
+        <ol className="steps">
           {STEPS.map((s, i) => (
-            <div key={s.title} className={`how-visual ${step === i ? 'is-active' : ''}`}>{s.visual}</div>
+            <li key={s.title} className="step">
+              <span className="step-n mono" aria-hidden="true">{i + 1}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              {s.art}
+            </li>
           ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Statement() {
-  const [ref, seen] = useInView<HTMLDivElement>({ rootMargin: '0px 0px -30% 0px' })
-  return (
-    <section className="section statement" aria-label="Why status codes are not enough">
-      <div ref={ref} className={`container statement-inner ${seen ? 'is-in' : ''}`}>
-        <span className="statement-bg display" aria-hidden="true">200</span>
-        <p className="statement-text">
-          A 200 tells you the server <b>answered</b>.<br />
-          It doesn’t tell you the answer is <b>still right</b>.
-        </p>
+        </ol>
       </div>
     </section>
   )
@@ -142,153 +131,69 @@ function ReportSection() {
     window.setTimeout(() => setCopied('idle'), 2200)
   }
   return (
-    <section id="report" className="section center" aria-labelledby="report-h">
-      <div className="container">
-        <Reveal>
-          <h2 id="report-h" className="display display-lg">Paste it straight into the PR</h2>
-          <p className="lede">Copy report turns the latest run into Markdown your reviewers can read without opening Oryn.</p>
-        </Reveal>
-        <Reveal delay={120}>
-          <Spotlight className="report-card">
-            <div className="report-head">
-              <span className="report-title"><GitPullRequest aria-hidden="true" /> Comment on <b>#318 Ship task sync v2</b></span>
-              <button className="btn btn-quiet" onClick={copy} aria-live="polite">
-                {copied === 'ok' ? <><Check aria-hidden="true" /> Copied</> : copied === 'fail' ? 'Select the text below' : <><ClipboardCopy aria-hidden="true" /> Copy report</>}
-              </button>
-            </div>
-            <pre className="report-md" tabIndex={0} aria-label="Example Markdown report">{REPORT}</pre>
-            <div className="report-render">
-              <p className="rr-title"><span className="dot" />Oryn · Regression detected | <code>completed equals true</code></p>
-              <p>Before: 2 of 2 passed. After: 1 of 2 passed.</p>
-              <ul><li>After <code>/1/completed</code> (id 42): expected <code>true</code>, got <code>false</code>.</li></ul>
-            </div>
-          </Spotlight>
-        </Reveal>
+    <section id="report" className="section" aria-labelledby="report-h">
+      <div className="container report-grid">
+        <header className="report-copy">
+          <h2 id="report-h" className="section-title">A report your reviewers can read in the PR</h2>
+          <p className="section-sub">Copy report turns the latest run into Markdown. The verdict and counts come first, then every failing item with its exact path.</p>
+          <ul className="report-facts">
+            <li>Up to 20 failures per side are listed. The rest are counted, never dropped</li>
+            <li>Copy is disabled while a result is out of date</li>
+          </ul>
+        </header>
+        <figure className="pr-comment" aria-label="Example pull request comment">
+          <div className="pr-head">
+            <span className="pr-who">Pull request comment</span>
+            <button className="btn-text" onClick={copy}>
+              {copied === 'ok' ? <><Check aria-hidden="true" /> Copied</> : copied === 'fail' ? 'Select the text to copy' : <><ClipboardCopy aria-hidden="true" /> Copy Markdown</>}
+            </button>
+          </div>
+          <div className="pr-body">
+            <p className="pr-title"><span className="pr-fail">Regression detected</span> <span className="pr-sep">|</span> <code>completed equals true</code></p>
+            <p>Before: 2 of 2 passed. After: 1 of 2 passed.</p>
+            <ul><li>After <Ptr>/1/completed</Ptr> (id 42): expected <code>true</code>, got <code>false</code>.</li></ul>
+          </div>
+          <pre className="sr-only">{REPORT}</pre>
+        </figure>
       </div>
     </section>
   )
 }
 
-function Checks() {
-  return (
-    <section id="checks" className="section center" aria-labelledby="checks-h">
-      <div className="container">
-        <Reveal>
-          <h2 id="checks-h" className="display display-lg">Three checks, strictly typed</h2>
-          <p className="lede">One rule per run, applied to every item on both sides. JSON types are never coerced.</p>
-        </Reveal>
-        <div className="bento">
-          <Reveal delay={0}>
-            <Spotlight className="bento-card">
-              <div className="bento-vis">
-                <div className="chip-col mono">
-                  <span className="ok">"email": "a@b.co"</span>
-                  <span className="ok">"email": null</span>
-                  <span className="bad">— email missing</span>
-                </div>
-              </div>
-              <h3><Hash aria-hidden="true" /> exists</h3>
-              <p>The key must be present. <code>null</code> counts as present; a missing key does not.</p>
-            </Spotlight>
-          </Reveal>
-          <Reveal delay={80}>
-            <Spotlight className="bento-card">
-              <div className="bento-vis">
-                <div className="type-orbit mono" aria-hidden="true">
-                  <span>string</span><span>number</span><span className="on">boolean</span><span>null</span>
-                </div>
-              </div>
-              <h3><Type aria-hidden="true" /> type</h3>
-              <p>string, number, boolean or null. A boolean is never mistaken for a number.</p>
-            </Spotlight>
-          </Reveal>
-          <Reveal delay={160}>
-            <Spotlight className="bento-card">
-              <div className="bento-vis">
-                <div className="eq-grid mono">
-                  <span>false</span><span className="neq">≠</span><span>0</span>
-                  <span>false</span><span className="neq">≠</span><span>"false"</span>
-                  <span>1</span><span className="eq">=</span><span>1.0</span>
-                </div>
-              </div>
-              <h3><Braces aria-hidden="true" /> equals</h3>
-              <p>Scalar equality by JSON type: <code>false</code> differs from <code>0</code> and <code>"false"</code>.</p>
-            </Spotlight>
-          </Reveal>
-        </div>
-        <ul className="mini-features">
-          {[
-            [Route, 'JSON Pointer evidence', 'Every failure keeps its original index, path, id, expected and actual value.'],
-            [ListChecks, 'Counts every item', 'Up to 500 items a side. The first 20 failures are shown, the rest are counted.'],
-            [Clock3, 'Stale results flagged', 'Edit a snapshot and the old verdict is marked Out of date until you run again.'],
-            [ShieldCheck, 'Strict input', 'Duplicate keys, nested values and invalid JSON are refused with a line and column.'],
-            [KeyRound, 'No login, no API key', 'The example runs as-is. Model credentials stay on the server.'],
-            [Sparkles, 'Model proposes, you decide', 'The agent may ask one question. Nothing runs until you press Confirm & run.'],
-          ].map(([Icon, title, text], i) => {
-            const I = Icon as typeof Route
-            return (
-              <Reveal as="li" key={title as string} delay={i * 50}>
-                <h3><I aria-hidden="true" /> {title as string}</h3>
-                <p>{text as string}</p>
-              </Reveal>
-            )
-          })}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-function Powered() {
-  return (
-    <section className="section center" aria-labelledby="powered-h">
-      <div className="container">
-        <Reveal>
-          <h2 id="powered-h" className="display display-lg">Built on OpenMinion</h2>
-          <p className="lede">A real model turns your sentence into one rule. Plain Python checks it, so the result never depends on the model.</p>
-        </Reveal>
-        <Reveal delay={100}>
-          <Spotlight className="powered-card">
-            <a href={links.sdk} target="_blank" rel="noreferrer" className="powered-link">
-              <div className="powered-head">
-                <Sparkles aria-hidden="true" />
-                <h3>OpenMinion 0.1 Python SDK</h3>
-                <p>Four tools: propose_exists, propose_type, propose_equals and ask_clarification.</p>
-              </div>
-              <div className="powered-marquee">
-                <div className="grid-bg" aria-hidden="true" />
-                <Marquee label="OpenMinion" slow>
-                  {['Read the SDK', 'Read the SDK', 'Read the SDK'].map((t, i) => <li key={i} className="display">{t}</li>)}
-                </Marquee>
-              </div>
-            </a>
-          </Spotlight>
-        </Reveal>
-      </div>
-    </section>
-  )
-}
+const RULES = [
+  ['exists', 'the key is present, even when its value is null', 'email exists'],
+  ['type', 'the value is a string, number, boolean or null', 'price type number'],
+  ['equals', 'the value equals one JSON scalar, type included', 'completed equals true'],
+] as const
 
 const FAQ = [
   {
-    q: 'What does HTTP 200 mean here?',
-    a: 'Only that the server answered without an error. The body can still break what your clients rely on: a flag flips, a status changes, a field goes missing. Oryn checks the body against one expectation on both versions, so you see a regression that the status code hides.',
+    q: 'Why is HTTP 200 not enough?',
+    a: <p>A 200 says the request succeeded; it says nothing about what came back. Schema and contract tests catch a field that changes shape. Oryn catches a value that stops meeting your expectation, by checking the same endpoint before and after a change with one rule you can read.</p>,
   },
   {
-    q: 'What data is sent, and to whom?',
-    a: 'To interpret your sentence, the server sends the model only your expectation plus field names and their JSON types — never values. When you run a check, both snapshots go to the Oryn server, are evaluated in memory by plain Python and are not stored or logged. Your draft lives in this browser tab and ends when you close or refresh it.',
+    q: 'What data is sent, and where?',
+    a: <p>The agent receives only your sentence plus field names and their JSON types, never values. During a run, both snapshots go to the Oryn server, are checked in memory by plain Python and are not stored or logged. Your draft lives in the browser tab and ends when you close or refresh it. No account or API key is needed.</p>,
   },
   {
     q: 'Which rules are supported?',
-    a: 'One rule per run on top-level fields of a flat array: exists, type (string, number, boolean, null) and equals a scalar. Nested JSON, aggregates such as “at least three”, and two conditions at once are out of scope; the agent will ask you to pick one supported condition instead.',
-  },
-  {
-    q: 'Do I need an account or an API key?',
-    a: 'No. Try live example loads two real responses from the Oryn demo endpoint and runs as-is. Model credentials are configured on the server and quotas protect them.',
+    a: (
+      <>
+        <p>One rule per run, applied to every top-level field of a flat array. Types are never coerced: <code>false</code> is not <code>0</code> or <code>"false"</code>, and a missing key is not <code>null</code>.</p>
+        <table className="rules">
+          <tbody>
+            {RULES.map(([op, means, eg]) => (
+              <tr key={op}><th scope="row" className="mono">{op}</th><td>{means}</td><td className="mono">{eg}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p>Nested JSON, aggregates and two conditions at once are out of scope; the agent asks you to pick one supported condition instead.</p>
+      </>
+    ),
   },
   {
     q: 'Can I prove a run happened later?',
-    a: 'Optionally. When the server has it enabled, Anchor receipt writes the report hash, a rule hash, the verdict and four counts to a public registry contract on Arbitrum Sepolia testnet. No values, field names or text go on-chain.',
+    a: <p>Optionally. Anchor on-chain writes the report hash, a rule hash, the verdict and four counts to a public registry on Arbitrum Sepolia testnet. No values, field names or text leave the server. Running the same check twice gives the same hash, so the second time Oryn links the first receipt.</p>,
   },
 ]
 
@@ -297,11 +202,7 @@ function Faq() {
   return (
     <section id="faq" className="section" aria-labelledby="faq-h">
       <div className="container faq-grid">
-        <Reveal>
-          <h2 id="faq-h" className="display display-lg">Questions, answered</h2>
-          <p className="lede">Still unsure? Run the example. It takes under a minute.</p>
-          <Link to={links.tryExample} className="btn btn-glass faq-cta">Try live example <ChevronRight aria-hidden="true" /></Link>
-        </Reveal>
+        <h2 id="faq-h" className="section-title">Questions</h2>
         <div className="faq-list">
           {FAQ.map((f, i) => (
             <div key={f.q} className={`faq-item ${open === i ? 'is-open' : ''}`}>
@@ -312,36 +213,11 @@ function Faq() {
                 </button>
               </h3>
               <div id={`faq-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className="faq-a">
-                <div><p>{f.a}</p></div>
+                <div>{f.a}</div>
               </div>
             </div>
           ))}
         </div>
-      </div>
-    </section>
-  )
-}
-
-function FinalCta() {
-  return (
-    <section className="section" aria-labelledby="cta-h">
-      <div className="container">
-        <Reveal>
-          <div className="final-cta">
-            <div className="rings" aria-hidden="true">
-              <div className="rings-spin">
-                {[1, 2, 3, 4, 5, 6].map((r) => <span key={r} style={{ '--r': r } as React.CSSProperties} />)}
-              </div>
-              <div className="rings-drop"><span className="line" /><span className="line" style={{ animationDelay: '3s', left: '62%' }} /></div>
-            </div>
-            <h2 id="cta-h" className="display display-xl">Check Task #42 yourself</h2>
-            <p className="lede">Two real responses, one sentence, one verdict. No sign-up.</p>
-            <div className="hero-ctas">
-              <Link to={links.tryExample} className="btn btn-spin"><span>Try live example <ChevronRight className="chev" aria-hidden="true" /></span></Link>
-              <Link to={links.paste} className="btn btn-glass">Use my responses</Link>
-            </div>
-          </div>
-        </Reveal>
       </div>
     </section>
   )
@@ -354,42 +230,14 @@ export default function Landing() {
       <a className="skip" href="#main">Skip to content</a>
       <Nav />
       <main id="main">
-        <section className="hero" aria-labelledby="hero-h">
-          <Meteors />
-          <div className="container hero-inner">
-            <a className="announce" href={links.sdk} target="_blank" rel="noreferrer">
-              <Sparkles aria-hidden="true" /> Rule interpretation runs on OpenMinion 0.1 <ChevronRight aria-hidden="true" />
-            </a>
-            <Heading as="h1" className="display-hero">Your API returns 200. Does it still work?</Heading>
-            <p className="hero-sub">Paste two JSON responses, confirm the rule the agent proposes, and copy proof of every item that broke your expectation.</p>
-            <div className="hero-ctas">
-              <Link to={links.tryExample} className="btn btn-spin"><span>Try live example <ChevronRight className="chev" aria-hidden="true" /></span></Link>
-              <Link to={links.paste} className="btn btn-glass">Use my responses</Link>
-            </div>
-          </div>
-          <div className="container"><ExampleResult /></div>
-        </section>
-
-        <section className="caught" aria-labelledby="caught-h">
-          <p id="caught-h" className="caught-h">Changes a status code never shows you</p>
-          <Marquee label="Examples of regressions that still return 200">
-            {CAUGHT.map(([f, a, b]) => (
-              <li key={f} className="caught-chip mono">
-                <span className="f">{f}</span><span className="a">{a}</span><span className="arr">→</span><span className="b">{b}</span>
-              </li>
-            ))}
-          </Marquee>
-        </section>
-
+        <Hero />
+        <Hidden />
         <HowItWorks />
-        <Statement />
         <ReportSection />
-        <Checks />
-        <Powered />
         <Faq />
-        <FinalCta />
       </main>
       <Footer />
     </>
   )
 }
+
