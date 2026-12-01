@@ -44,9 +44,20 @@ export type RunResult = {
   durationMs: number
 }
 
+export type AgentRun = {
+  session: 'new' | 'continued'
+  approvalGate: 'held' | 'not_used'
+  approvalId?: string
+  runState?: string
+  runId?: string | null
+  stats?: { llm_calls?: number; tool_calls?: number; input_tokens?: number; output_tokens?: number; duration_ms?: number }
+}
+
+type InterpretMeta = { revision: number; requestId: string; tool?: string; durationMs?: number; model?: string | null; agent?: AgentRun }
+
 export type Interpretation =
-  | { kind: 'rule'; rule: Rule; summary: string; revision: number; requestId: string; tool?: string; durationMs?: number; model?: string | null }
-  | { kind: 'clarify'; question: string; options: string[]; revision: number; requestId: string; tool?: string; durationMs?: number; model?: string | null }
+  | ({ kind: 'rule'; rule: Rule; summary: string } & InterpretMeta)
+  | ({ kind: 'clarify'; question: string; options: string[]; sessionId?: string } & InterpretMeta)
 
 export type ApiError = {
   status: number

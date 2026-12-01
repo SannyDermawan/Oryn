@@ -264,3 +264,12 @@
   .ws-bar { flex-wrap: nowrap; }
   .ws-bar-input { flex-basis: auto; }
 }
+.agent-facts { border: 1px solid var(--line-faint); border-radius: 8px; background: rgba(0, 0, 0, 0.35); font-size: 12.5px; }
+.agent-facts summary { cursor: pointer; padding: 8px 10px; color: var(--text-2); list-style: none; display: flex; align-items: center; gap: 6px; }
+.agent-facts summary::-webkit-details-marker { display: none; }
+.agent-facts summary::before { content: '›'; display: inline-block; transition: transform 200ms var(--ease-out); color: var(--mint); }
+.agent-facts[open] summary::before { transform: rotate(90deg); }
+.agent-facts summary:hover { color: var(--text); }
+.agent-facts ul { margin: 0; padding: 0 12px 10px 26px; display: grid; gap: 6px; color: var(--text-2); }
+.agent-facts b { color: var(--text); font-weight: 600; }
+.agent-facts .mono { font-size: 11.5px; }

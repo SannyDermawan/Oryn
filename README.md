@@ -66,7 +66,19 @@ $env:GROQ_API_KEY = '<your key>'           # or put it in .env
 
 The script runs `openminion setup --provider … --model … --no-chat --check-provider` with `OPENMINION_HOME=.openminion` (git-ignored), then `scripts/harden_agent_config.py`, which tunes the config for a stateless single-decision agent (memory, self-improvement, planner and debug probes off; retries 2; loop budget 12). It prints the three lines to add to `.env`. The server reads `.env` itself on start.
 
-> **Rate limits.** OpenMinion's entry call is ≈4.8 K prompt tokens. Groq's free tier allows 8,000 tokens per minute per model, so expect about one interpretation per minute there; Oryn returns a 429 with `Retry-After` and keeps the draft. A paid tier or another provider removes the wait. See [docs/SDK-FINDINGS.md](docs/SDK-FINDINGS.md) §3.
+> **Rate limits.** One interpretation costs ≈4 K input tokens (entry call ≈3.1 K + routing call ≈0.9 K) after Oryn stops offering the SDK's `task_update` argument. Groq's free tier allows 7–8 K tokens per minute per model, so expect one or two interpretations per minute; Oryn returns a 429 with `Retry-After` and keeps the draft. See [docs/SDK-FINDINGS.md](docs/SDK-FINDINGS.md) §3.
+
+### Using Cortensor Portal instead of Groq
+
+Portal is Cortensor's hosted, OpenAI-compatible gateway (`https://api.cortensor.app/v1`, models `oss-20b`, `oss-120b`, `qwen`, `gemma4`). It needs a Portal API key; access is coordinated by the hackathon team on the Cortensor Discord and is optional for qualification. With a key:
+
+```powershell
+$env:CORTENSOR_API_KEY = '<portal key>'     # or put it in .env
+.\scripts\setup_provider.ps1 -Provider cortensor-portal -Model oss-20b
+# then set ORYN_AGENT_MODEL=oss-20b (and the labels) in .env and restart
+```
+
+Caveat: Oryn relies on native tool calls. OpenMinion 0.1.24 describes Portal as *experimental hosted text, streaming, and native tool calls*, while the Portal docs (updated 2026-07-13) say tool calling *is not exposed on the hosted compatibility routes*. Test one interpretation with `scripts/live_check.py` before relying on it.
 
 | Variable | Purpose |
 | --- | --- |
@@ -88,10 +100,17 @@ Browser (React + TS + Vite)          FastAPI + Pydantic (same origin)           
 ```
 
 * **The model only proposes.** It sees the expectation plus field names and JSON types — never values. Four tools: `propose_exists`, `propose_type`, `propose_equals`, `ask_clarification`. The adapter accepts exactly one validated call per session; anything else is a 503 with the draft kept.
+* **OpenMinion building blocks used.**
+  * **Agent + tools:** a typed `Agent` with four `@tool` functions, one decision per turn.
+  * **Permissions:** `ask_clarification` is `READ_ONLY`, so it runs freely. The `propose_*` tools have no read-only scope, so the action policy must ask before they run.
+  * **Human approval:** `approval_callback` is the approval gate. The proposed action is held there and the in-run execution is declined. The human confirms in the browser, and Python executes the confirmed rule; the model never does.
+  * **Sessions:** when the agent asks a question, the server keeps that session's `OPENMINION_HOME` for up to 10 minutes. The developer's answer continues the same `session_id`, so the model sees its own question. The directory is deleted once a rule exists or the session expires.
+  * **Cancellation:** `cancel_event` stops the turn as soon as the one proposal is held, skipping a closing model call.
+  * **Diagnostics:** `AgentRunResult` `run_state`/`stats` and the approval id are returned as `agent` and shown under *How OpenMinion produced this*.
 * **Python decides.** `oryn/evaluator.py` applies the confirmed rule to every item on both sides. `exists` passes on `null`; `type` distinguishes boolean from number; `equals` is strict by JSON type (`false ≠ 0 ≠ "false"`, `1 == 1.0`). Missing ≠ null.
 * **Verdicts.** Pass→Fail *Regression detected* · Fail→Pass *Issue resolved* · Pass→Pass *Expectation preserved* · Fail→Fail *Fails in both versions* · an empty side *Inconclusive* (filled side's evidence still shown).
 * **Evidence.** Original index, RFC 6901 JSON Pointer (`~`→`~0`, `/`→`~1`), optional id, reason, expected and actual. All items are counted; 20 failures per side are listed plus the remainder.
-* **Isolation.** Each interpretation runs in its own process with a temp `OPENMINION_HOME`/`OPENMINION_DATA_ROOT` (deleted afterwards), a 30 s hard timeout and an in-SDK `timeout_seconds`.
+* **Isolation.** Each interpretation runs in its own process with its own `OPENMINION_HOME`/`OPENMINION_DATA_ROOT` (deleted afterwards, or after the clarification session closes), a 30 s hard timeout and an in-SDK `timeout_seconds`.
 
 ### API contract
 
@@ -101,7 +120,7 @@ Browser (React + TS + Vite)          FastAPI + Pydantic (same origin)           
 | `GET /healthz` | process alive |
 | `GET /readyz` | SDK installed, provider config present, web build present, anchor enabled — no secrets |
 | `GET /api/config` | UI status: model configured + labels, anchor network/contract |
-| `POST /api/interpret` | `{expectation, fields:[{name,types}], revision, confirmedField?}` → `{kind:'rule', rule, summary, revision, requestId}` or `{kind:'clarify', question, options, revision, requestId}` |
+| `POST /api/interpret` | `{expectation, fields:[{name,types}], revision, confirmedField?, sessionId?, answer?}` → `{kind:'rule', rule, summary, revision, requestId, agent}` or `{kind:'clarify', question, options, sessionId, revision, requestId, agent}`. Send the returned `sessionId` with `answer` to continue the same agent session (open 10 min). `agent` holds `session`, `approvalGate`, `approvalId`, `runState`, `stats`. |
 | `POST /api/run` | `{before, after, rule, revision}` → `{requestId, revision, rule, verdict, before, after, report, reportHash, durationMs}`; each side `{total, passed, failed, status, evidence, truncated}` |
 | `POST /api/anchor` | `{reportHash}` of a run from the last hour → `{txHash, explorerUrl, …}` |
 

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import importlib.util
 import json
 import logging
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -52,6 +54,8 @@ class InterpretIn(Strict):
     fields: list[FieldSummary] = Field(max_length=100)
     revision: StrictInt = Field(ge=0)
     confirmedField: StrictStr | None = None
+    sessionId: StrictStr | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+    answer: StrictStr | None = Field(default=None, min_length=1, max_length=200)
 
 
 class RunIn(Strict):
@@ -192,9 +196,30 @@ async def run(request: Request):
 
 
 # ---------------------------------------------------------------- interpret --
-def run_worker(payload: dict[str, Any], timeout: float) -> dict[str, Any]:
-    """Run the OpenMinion worker in an isolated child process with a hard timeout."""
-    with tempfile.TemporaryDirectory(prefix="oryn-agent-") as directory:
+SESSION_TTL = 600  # seconds a clarification session stays open
+_SESSIONS: dict[str, tuple[float, str]] = {}  # sessionId -> (expires_at, OPENMINION_HOME)
+
+
+def _drop_session(session_id: str) -> None:
+    entry = _SESSIONS.pop(session_id, None)
+    if entry:
+        shutil.rmtree(entry[1], ignore_errors=True)
+
+
+def _purge_sessions() -> None:
+    now = time.time()
+    for sid in [s for s, (expires, _) in _SESSIONS.items() if expires < now]:
+        _drop_session(sid)
+
+
+def run_worker(payload: dict[str, Any], timeout: float, home: str | None = None) -> dict[str, Any]:
+    """Run the OpenMinion worker in an isolated child process with a hard timeout.
+
+    ``home`` is the session's private OPENMINION_HOME while a clarification is open;
+    otherwise a throwaway directory is used and deleted afterwards.
+    """
+    with contextlib.ExitStack() as stack:
+        directory = home or stack.enter_context(tempfile.TemporaryDirectory(prefix="oryn-agent-"))
         env = dict(os.environ, OPENMINION_HOME=directory, OPENMINION_DATA_ROOT=directory,
                    OTEL_SDK_DISABLED="true", PYTHONIOENCODING="utf-8", PYTHONPATH=str(ROOT))
         env["ORYN_AGENT_CONFIG"] = str(Path(env["ORYN_AGENT_CONFIG"]).resolve())
@@ -223,16 +248,34 @@ async def interpret(request: Request):
     if wait:
         return error(request, "quota", "Interpretation quota reached. Try again shortly.", 429, retry=wait)
     timeout = float(os.getenv("ORYN_TIMEOUT", "30"))
-    payload = {"expectation": text, "fields": [f.model_dump() for f in data.fields],
-               "requestId": rid(request), "confirmedField": data.confirmedField}
+    _purge_sessions()
+    payload: dict[str, Any] = {"expectation": text, "fields": [f.model_dump() for f in data.fields],
+                               "requestId": rid(request), "confirmedField": data.confirmedField}
+    session_id, home = None, None
+    if data.answer and data.sessionId in _SESSIONS:
+        # Continue the agent session that asked the question (OpenMinion sessions).
+        session_id, home = data.sessionId, _SESSIONS[data.sessionId][1]
+        payload.update(sessionId=session_id, answer=data.answer)
+    elif data.answer:
+        # The session expired: start over, carrying the answer in the expectation.
+        payload["expectation"] = f'{text}\nClarification: use the field "{data.answer}".'[:600]
+        payload["confirmedField"] = data.confirmedField or data.answer
+    if session_id is None:
+        session_id, home = uuid.uuid4().hex, tempfile.mkdtemp(prefix="oryn-session-")
+        payload["sessionId"] = session_id
     started = time.perf_counter()
     try:
-        reply = await asyncio.to_thread(run_worker, payload, timeout)
+        reply = await asyncio.to_thread(run_worker, payload, timeout, home)
     except subprocess.TimeoutExpired:
         return error(request, "timeout", "The model did not answer within 30 seconds. Your draft is kept; retry.", 504, retry=1)
     except (OSError, ValueError):
         reply = {"error": "provider"}
     duration = int((time.perf_counter() - started) * 1000)
+    if isinstance(reply, dict) and reply.get("kind") == "clarify":
+        _SESSIONS[session_id] = (time.time() + SESSION_TTL, home)  # keep for the answer
+    else:
+        _SESSIONS[session_id] = (0, home)
+        _drop_session(session_id)  # nothing left to continue; delete the session state
     failure = reply.get("error") if isinstance(reply, dict) else "provider"
     if failure == "timeout":
         return error(request, "timeout", "The model timed out. Your draft is kept; retry.", 504, retry=1)
@@ -244,7 +287,8 @@ async def interpret(request: Request):
     # Metadata only: never log the expectation, field names or values.
     log.info("interpret request=%s tool=%s kind=%s duration_ms=%d", rid(request),
              reply.get("tool"), reply["kind"], duration)
-    return {**reply, "revision": data.revision, "requestId": rid(request), "durationMs": duration,
+    extra = {"sessionId": session_id} if reply["kind"] == "clarify" else {}
+    return {**reply, **extra, "revision": data.revision, "requestId": rid(request), "durationMs": duration,
             "model": os.getenv("ORYN_MODEL_LABEL") or None}
 
 

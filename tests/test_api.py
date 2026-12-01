@@ -27,8 +27,8 @@ def provider(monkeypatch, tmp_path):
     monkeypatch.setattr(appmod, "provider_ready", lambda: True)
 
     def use(reply):
-        def fake(payload, timeout):
-            assert set(payload) == {"expectation", "fields", "requestId", "confirmedField"}
+        def fake(payload, timeout, home=None):
+            assert {"expectation", "fields", "requestId", "confirmedField", "sessionId"} <= set(payload)
             if isinstance(reply, Exception):
                 raise reply
             return reply(payload) if callable(reply) else reply
@@ -225,3 +225,42 @@ def test_anchor_points_to_existing_receipt(monkeypatch):
     receipt = asyncio.run(anchor.send(result))
     assert receipt["alreadyAnchored"] is True and receipt["txHash"] == "0x" + "cd" * 32
     assert "eth_sendRawTransaction" not in methods
+
+
+def test_clarification_continues_the_same_agent_session(provider, monkeypatch):
+    calls = []
+
+    def fake(payload, timeout, home=None):
+        calls.append((dict(payload), home))
+        if "answer" not in payload:
+            return {"kind": "clarify", "question": "Which flag?", "options": ["done", "completed"], "tool": "ask_clarification"}
+        return {"kind": "rule", "rule": {"op": "equals", "field": payload["answer"], "value": True},
+                "summary": "s", "tool": "propose_equals", "agent": {"session": "continued"}}
+
+    monkeypatch.setattr(appmod, "run_worker", fake)
+    fields = [{"name": "done", "types": ["boolean"]}, {"name": "completed", "types": ["boolean"]}]
+    first = post("/api/interpret", {"expectation": "It should be fine", "fields": fields, "revision": 1}).json()
+    assert first["kind"] == "clarify" and len(first["sessionId"]) == 32
+    home = calls[0][1]
+    assert home and __import__("os").path.isdir(home)  # kept while the question is open
+
+    second = post("/api/interpret", {"expectation": "It should be fine", "fields": fields, "revision": 1,
+                                     "sessionId": first["sessionId"], "answer": "completed"}).json()
+    assert second["kind"] == "rule" and second["rule"]["field"] == "completed"
+    assert calls[1][0]["sessionId"] == first["sessionId"] and calls[1][1] == home
+    assert not __import__("os").path.exists(home)  # deleted once the rule exists
+    assert first["sessionId"] not in appmod._SESSIONS
+
+
+def test_expired_session_falls_back_to_a_fresh_request(provider, monkeypatch):
+    seen = []
+
+    def fake(payload, timeout, home=None):
+        seen.append(payload)
+        return {"kind": "rule", "rule": {"op": "exists", "field": "done"}, "summary": "s", "tool": "propose_exists"}
+
+    monkeypatch.setattr(appmod, "run_worker", fake)
+    res = post("/api/interpret", {"expectation": "It should be fine", "fields": [{"name": "done", "types": ["boolean"]}],
+                                  "revision": 1, "sessionId": "0" * 32, "answer": "done"})
+    assert res.status_code == 200
+    assert "answer" not in seen[0] and 'Clarification: use the field "done"' in seen[0]["expectation"]

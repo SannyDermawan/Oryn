@@ -36,7 +36,7 @@ export async function fetchDemo(name: string, side: 'before' | 'after', signal?:
 export const api = {
   config: () => call<ServerConfig>('/api/config'),
   health: () => call<{ status: string }>('/healthz'),
-  interpret: (body: { expectation: string; fields: { name: string; types: string[] }[]; revision: number; confirmedField?: string }, signal?: AbortSignal) =>
+  interpret: (body: { expectation: string; fields: { name: string; types: string[] }[]; revision: number; confirmedField?: string; sessionId?: string; answer?: string }, signal?: AbortSignal) =>
     call<Interpretation>('/api/interpret', body, signal),
   run: (body: { before: unknown; after: unknown; rule: Rule; revision: number }, signal?: AbortSignal) =>
     call<RunResult>('/api/run', body, signal),

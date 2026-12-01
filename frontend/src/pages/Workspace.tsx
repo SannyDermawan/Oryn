@@ -10,7 +10,7 @@ import { Mark } from '../components/Logo'
 import { ResultPanel } from '../components/ResultPanel'
 import { api, fetchDemo, ruleExact, ruleHuman } from '../lib/api'
 import { parseSnapshot, pretty, unionFields, type Parsed } from '../lib/snapshot'
-import type { AnchorReceipt, ApiError, Interpretation, JsonType, Rule, RunResult, Scalar, ServerConfig } from '../lib/types'
+import type { AgentRun, AnchorReceipt, ApiError, Interpretation, JsonType, Rule, RunResult, Scalar, ServerConfig } from '../lib/types'
 
 type SideKey = 'before' | 'after'
 type Source = 'empty' | 'demo' | 'pasted' | 'edited'
@@ -28,7 +28,7 @@ type InterpState =
   | { state: 'done'; data: Interpretation; revision: number }
   | { state: 'error'; error: ApiError; revision: number }
 
-type RuleSource = { rule: Rule; origin: 'model' | 'manual'; revision: number; meta?: { tool?: string; durationMs?: number; requestId?: string; model?: string | null } }
+type RuleSource = { rule: Rule; origin: 'model' | 'manual'; revision: number; meta?: { tool?: string; durationMs?: number; requestId?: string; model?: string | null; agent?: AgentRun } }
 
 function sourceLabel(s: Snapshot, parsed: Parsed) {
   const n = parsed.state === 'valid' ? `${parsed.items} item${parsed.items === 1 ? '' : 's'}` : null
@@ -143,7 +143,8 @@ export default function Workspace() {
   }
 
   // ------------------------------------------------------------------ interpret
-  const interpret = async (confirmedField?: string) => {
+  /** `answer` replies to the agent's clarifying question inside the same OpenMinion session. */
+  const interpret = async (answer?: string) => {
     if (!canInterpret) return
     interpAbort.current?.abort()
     const ctl = new AbortController()
@@ -152,13 +153,13 @@ export default function Workspace() {
     setInterp({ state: 'loading', revision: rev })
     setManual(false)
     setAnnounce('Interpreting your expectation with OpenMinion…')
-    const text = confirmedField ? `${expectation.trim()}\nClarification: use the field "${confirmedField}".` : expectation.trim()
+    const sessionId = answer && interp.state === 'done' && interp.data.kind === 'clarify' ? interp.data.sessionId : undefined
     try {
-      const data = await api.interpret({ expectation: text.slice(0, 500), fields, revision: rev, ...(confirmedField ? { confirmedField } : {}) }, ctl.signal)
+      const data = await api.interpret({ expectation: expectation.trim().slice(0, 500), fields, revision: rev, ...(answer ? { answer, confirmedField: answer } : {}), ...(sessionId ? { sessionId } : {}) }, ctl.signal)
       if (data.revision !== revRef.current) return // a newer draft exists; drop the late answer
       setInterp({ state: 'done', data, revision: rev })
       if (data.kind === 'rule') {
-        setDraft({ rule: data.rule, origin: 'model', revision: rev, meta: { tool: data.tool, durationMs: data.durationMs, requestId: data.requestId, model: data.model } })
+        setDraft({ rule: data.rule, origin: 'model', revision: rev, meta: { tool: data.tool, durationMs: data.durationMs, requestId: data.requestId, model: data.model, agent: data.agent } })
         setAnnounce(`Proposed rule: ${data.summary} Review it, then Confirm and run.`)
       } else {
         setDraft(null)
@@ -321,7 +322,7 @@ export default function Workspace() {
     }
     if (draft && ruleFresh) return {
       step: 3, tone: 'mint', icon: ListChecks, title: 'Check the rule, then run it',
-      body: <>{draft.origin === 'model' ? 'The agent proposed' : 'You chose'}: <b>{ruleHuman(draft.rule)}</b> Nothing runs until you confirm. You can change the field, check or value on the right first.</>,
+      body: <>{draft.origin === 'model' ? (draft.meta?.agent?.approvalGate === 'held' ? "OpenMinion's approval gate is holding the agent's proposal" : 'The agent proposed') : 'You chose'}: <b>{ruleHuman(draft.rule)}</b> Nothing runs until you confirm. You can change the field, check or value on the right first.</>,
       actions: <button className="btn btn-mint" onClick={confirmAndRun}><ListChecks aria-hidden="true" /> Confirm &amp; run</button>,
     }
     if (inputsValid && !expectation.trim()) return {
@@ -675,8 +676,33 @@ function ProposedRule({ draft, fresh, fields, onChange, onConfirm, running, onRe
           <button className="btn btn-ghost" onClick={onReinterpret} disabled={!canInterpret}><Sparkles aria-hidden="true" /> Interpret again</button>
         </div>
       )}
+      {draft.meta?.agent && <AgentRunFacts run={draft.meta.agent} />}
       {draft.meta?.requestId && <p className="req mono">request {draft.meta.requestId}{draft.meta.model ? ` · ${draft.meta.model}` : ''}</p>}
     </div>
+  )
+}
+
+/** What the OpenMinion SDK did for this proposal, in plain words (diagnostics building block). */
+function AgentRunFacts({ run }: { run: AgentRun }) {
+  const s = run.stats
+  return (
+    <details className="agent-facts">
+      <summary>How OpenMinion produced this</summary>
+      <ul>
+        <li>
+          <b>Approval gate:</b>{' '}
+          {run.approvalGate === 'held'
+            ? <>the agent's proposal was paused by OpenMinion's action policy (<span className="mono">{run.approvalId}</span>) and waits for you. Nothing runs until you confirm.</>
+            : 'not needed for this answer.'}
+        </li>
+        <li><b>Session:</b> {run.session === 'continued' ? 'continued the session in which the agent asked its question, so it remembered the question.' : 'a fresh, isolated session for this sentence.'}</li>
+        <li><b>Permissions:</b> asking you a question is read-only; proposing a rule is an action that needs approval.</li>
+        {s && (s.llm_calls !== undefined || s.input_tokens !== undefined) && (
+          <li><b>Run:</b> {s.llm_calls ?? '?'} model call{s.llm_calls === 1 ? '' : 's'}, {s.input_tokens ? `${(s.input_tokens / 1000).toFixed(1)}K` : '?'} input tokens, {s.tool_calls ?? 0} tool executed.</li>
+        )}
+        {run.runState && <li><b>Run state:</b> <span className="mono">{run.runState}</span></li>}
+      </ul>
+    </details>
   )
 }
 

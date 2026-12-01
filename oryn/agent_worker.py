@@ -29,8 +29,8 @@ INSTRUCTIONS = (
     "field fits, or when the request is vague, compound (two conditions), comparative, an "
     "aggregate or nested; offer the closest field names. For boolean adjectives such as "
     "'completed' or 'active', use equals true only when one boolean field clearly matches. "
-    "Call exactly one tool once, then stop. Never send the optional task_update argument; "
-    "leave it out entirely."
+    "Call exactly one tool once, then stop. When the developer later answers your question "
+    "in this session, propose the rule with a propose_ tool; never answer in plain text."
 )
 
 
@@ -58,26 +58,90 @@ def tolerate_stray_task_update() -> bool:
         try:
             return original(state, response, user_input=user_input, clarify=clarify, recovery_only=recovery_only)
         except ValueError:
-            if recovery_only or getattr(state, "resolved_task_context", None) is not None:
+            calls = list(getattr(response, "tool_calls", None) or [])
+            ours = bool(calls) and all(getattr(c, "name", "") in ORYN_TOOLS for c in calls)
+            active = getattr(state, "resolved_task_context", None)
+            if recovery_only or (active is not None and not ours):
                 raise
-            for call in list(getattr(response, "tool_calls", None) or []):
+            for call in calls:
                 if isinstance(call.arguments, dict) and field in call.arguments:
                     call.raw_arguments = None
                     call.arguments = {k: v for k, v in call.arguments.items() if k != field}
+            if active is not None:
+                # A clarification answer continues the same task: keep it unchanged instead
+                # of demanding a task_update the Oryn tools are not offered.
+                return active
             return original(state, response, user_input=user_input, clarify=clarify, recovery_only=recovery_only)
 
     lenient._oryn = True  # type: ignore[attr-defined]
     task_entry.resolve_entry_task_update = lenient
+
+    # Root cause: the SDK also *offers* task_update on every tool and its schema text tells
+    # the model to include it. Strict providers (Groq) then reject imperfect values with
+    # HTTP 400 before the SDK sees them. Oryn's tools are single-shot, so do not offer it.
+    inject = getattr(task_context, "with_task_update_schema", None)
+    if inject is not None and not getattr(inject, "_oryn", False):
+        def without_for_oryn(spec, *, required):
+            if getattr(spec, "name", "") in ORYN_TOOLS and not required:
+                return spec
+            return inject(spec, required=required)
+
+        without_for_oryn._oryn = True  # type: ignore[attr-defined]
+        task_context.with_task_update_schema = without_for_oryn
     return True
 
 
+ORYN_TOOLS = frozenset({"propose_exists", "propose_type", "propose_equals", "ask_clarification"})
+
+
+def to_rule(tool_name: str, args: dict[str, Any]) -> dict[str, Any] | None:
+    """Map a proposal tool call (as seen by the approval gate) to an Oryn rule."""
+    field = args.get("field")
+    if not isinstance(field, str):
+        return None
+    if tool_name == "propose_exists":
+        return {"op": "exists", "field": field}
+    if tool_name == "propose_type":
+        return {"op": "type", "field": field, "type": args.get("json_type")}
+    if tool_name == "propose_equals":
+        literal = str(args.get("literal_json", ""))
+        try:
+            value = parse_json(literal)
+        except Invalid:
+            value = literal  # bare words like paid are treated as strings
+        return {"op": "equals", "field": field, "value": value}
+    return None
+
+
+DEFAULT_QUESTION = "Which field should every item be checked on, and how: present, a JSON type, or an exact value?"
+
+
+def useful_question(question: str, expectation: str) -> bool:
+    """Reject questions that merely echo the user's sentence or are too short to answer."""
+    q = question.strip().strip("`'\"}{ ").lower()
+    e = expectation.strip().lower()
+    return len(q) >= 15 and "?" in q and q != e and not (e and e in q and len(q) < len(e) + 15)
+
+
+STAT_KEYS = ("llm_calls", "tool_calls", "input_tokens", "output_tokens", "duration_ms")
+
+
 def propose(data: dict[str, Any]) -> dict[str, Any]:
+    """Run one OpenMinion turn and return exactly one proposal plus run diagnostics.
+
+    Building blocks used: Agent + decorated tools; tool *permissions* (asking a question
+    is READ_ONLY, proposing a rule is an action the policy must confirm); the SDK
+    *approval gate* (``approval_callback``) as the human-in-the-loop boundary; *sessions*
+    (a clarification answer continues the same session, so the model sees its own
+    question); ``cancel_event``; and the run's *diagnostics* (``AgentRunResult.stats``).
+    """
     from openminion import Agent, tool
 
     tolerate_stray_task_update()
 
     fields = [item["name"] for item in data["fields"]]
     proposals: list[dict[str, Any]] = []
+    gate: dict[str, Any] = {}
     stop = threading.Event()
 
     def collect(result: dict[str, Any]) -> str:
@@ -87,51 +151,87 @@ def propose(data: dict[str, Any]) -> dict[str, Any]:
         stop.set()
         return "Proposal recorded. Do not call another tool. Finish this turn."
 
-    @tool(min_scope="READ_ONLY", idempotent=True)
+    def approval(tool_name: str, args: dict[str, Any], approval_id: str) -> bool:
+        """OpenMinion's action policy pauses here before a proposal tool can run.
+
+        Oryn's human confirms in the browser, not inside this process, so the gate
+        records the proposed action for review and declines in-run. The confirmed rule
+        is executed later by the deterministic evaluator, never by the model.
+        """
+        rule = to_rule(tool_name, args)
+        if rule is not None and not proposals:
+            gate.update(tool=tool_name, approvalId=approval_id)
+            collect(rule)
+        return False
+
+    # Proposing a rule is an *action*: no READ_ONLY scope, so the policy must ask first.
+    @tool(idempotent=True)
     def propose_exists(field: str) -> str:
         """Require every item to contain the top-level field (null counts as present)."""
         return collect({"op": "exists", "field": field})
 
-    @tool(min_scope="READ_ONLY", idempotent=True)
+    @tool(idempotent=True)
     def propose_type(field: str, json_type: str) -> str:
         """Require the field to have a JSON type: string, number, boolean or null."""
         return collect({"op": "type", "field": field, "type": json_type})
 
-    @tool(min_scope="READ_ONLY", idempotent=True)
+    @tool(idempotent=True)
     def propose_equals(field: str, literal_json: str) -> str:
         """Require strict equality with a JSON-encoded scalar literal, e.g. true or "paid"."""
-        try:
-            value = parse_json(literal_json)
-        except Invalid:
-            value = literal_json  # bare words like paid are treated as strings
-        return collect({"op": "equals", "field": field, "value": value})
+        return collect(to_rule("propose_equals", {"field": field, "literal_json": literal_json}) or {})
 
+    # Asking the developer a question changes nothing, so it runs without approval.
     @tool(min_scope="READ_ONLY", idempotent=True)
     def ask_clarification(question: str, candidate_fields: str = "") -> str:
         """Ask one short question. candidate_fields is a comma-separated list of field names."""
         options = [f.strip() for f in candidate_fields.split(",") if f.strip()]
         return collect({"question": question, "options": options})
 
+    answer = data.get("answer")
+    message: str | dict[str, Any] = {"fields": data["fields"], "expectation": data["expectation"]}
+    if answer:
+        # Same session as the question: the model already has its question in context.
+        # A bare JSON reply invited a chatty text answer in live tests, so say exactly
+        # what is expected next.
+        message = (
+            f"The developer answered your clarifying question with: {json.dumps(answer)}. "
+            f"Original expectation: {json.dumps(data['expectation'])}. "
+            "Now call exactly one of propose_exists, propose_type or propose_equals for that "
+            "field. Do not reply with text. Fields: " + json.dumps(data["fields"])
+        )
+
+    diagnostics: dict[str, Any] = {"session": "continued" if answer else "new"}
     with Agent(
         instructions=INSTRUCTIONS,
         config_path=os.environ["ORYN_AGENT_CONFIG"],
         model=os.getenv("ORYN_AGENT_MODEL") or None,
-        session_id=data["requestId"],
+        session_id=data.get("sessionId") or data["requestId"],
         tools=[propose_exists, propose_type, propose_equals, ask_clarification],
     ) as agent:
         try:
-            agent.run(
-                json.dumps({"fields": data["fields"], "expectation": data["expectation"]}),
+            result = agent.run(
+                message if isinstance(message, str) else json.dumps(message),
                 timeout_seconds=float(os.getenv("ORYN_TIMEOUT", "30")) - 2,
                 cancel_event=stop,
+                approval_callback=approval,
             )
+            diagnostics.update(runState=result.run_state, runId=result.run_id,
+                               stats={k: result.stats[k] for k in STAT_KEYS if k in result.stats})
         except Exception:
             # Cancelling right after the proposal ends the turn early on purpose; only a
             # failure *before* any proposal is a real error.
             if not proposals:
                 raise
+            diagnostics["runState"] = "cancelled_after_proposal"
 
-    return normalize(proposals, fields, data.get("confirmedField"))
+    out = normalize(proposals, fields, data.get("confirmedField") or answer)
+    if out["kind"] == "clarify" and not useful_question(out["question"], data["expectation"]):
+        out["question"] = DEFAULT_QUESTION
+    diagnostics["approvalGate"] = "held" if gate else "not_used"
+    if gate:
+        diagnostics["approvalId"] = gate["approvalId"]
+    out["agent"] = diagnostics
+    return out
 
 
 def normalize(proposals: list[dict[str, Any]], fields: list[str],
