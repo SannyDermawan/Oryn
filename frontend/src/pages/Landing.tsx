@@ -31,9 +31,9 @@ function Hero() {
     <section className="hero" aria-labelledby="hero-h">
       <SignalField />
       <div className="container hero-copy">
-        <a className="hero-pill" href={links.hackathon} {...ext(links.hackathon)}>
-          <span className="hero-pill-tag">Cortensor Hackathon #5</span>
-          <span className="hero-pill-text">Built on OpenMinion</span>
+        <a className="hero-pill" href={links.howItWorks}>
+          <span className="hero-pill-tag">OpenMinion agent</span>
+          <span className="hero-pill-text">Proposes the rule, waits for your OK</span>
           <ArrowRight aria-hidden="true" />
         </a>
         <h1 id="hero-h" className="hero-title">

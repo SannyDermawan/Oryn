@@ -19,8 +19,6 @@ export const links = {
   deployments: `${REPO}/blob/main/contracts/DEPLOYMENTS.md`,
   apiDoc: '/README.md',
   sdk: 'https://github.com/openminion/openminion',
-  hackathon: 'https://docs.cortensor.network/community-and-ecosystem/hackathon/hackathon-5',
-  dorahacks: 'https://dorahacks.io/hackathon/2418/detail',
   contract: `${SCAN}/address/0x5617cA05A778DD09d7181CDF016569036d454c0f`,
   deployTx: `${SCAN}/tx/0x0818ab4a37a3d1f33f1d0be6f20daac1268cc1189649dbf66e2b28308affd484`,
   receiptTx: `${SCAN}/tx/0x15e7bd24539f4223a43f507088255455f5505a17c97eb3eedb1595fcced0da53`,

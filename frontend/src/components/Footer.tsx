@@ -1,5 +1,8 @@
+import { ArrowUp } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ext, links } from '../config'
+import { api } from '../lib/api'
 import { Wordmark } from './Logo'
 
 type Item = { label: string; href: string; internal?: boolean }
@@ -23,6 +26,7 @@ const COLUMNS: { title: string; items: Item[] }[] = [
       { label: 'API contract', href: links.apiDoc },
       { label: 'SDK findings', href: links.sdkFindings },
       { label: 'Live evidence', href: links.evidence },
+      { label: 'OpenMinion SDK', href: links.sdk },
     ],
   },
   {
@@ -34,14 +38,6 @@ const COLUMNS: { title: string; items: Item[] }[] = [
       { label: 'Deployments', href: links.deployments },
     ],
   },
-  {
-    title: 'Hackathon',
-    items: [
-      { label: 'Cortensor Hackathon #5', href: links.hackathon },
-      { label: 'DoraHacks', href: links.dorahacks },
-      { label: 'OpenMinion SDK', href: links.sdk },
-    ],
-  },
 ]
 
 function FooterLink({ item }: { item: Item }) {
@@ -50,7 +46,24 @@ function FooterLink({ item }: { item: Item }) {
     : <a className="footer-link" href={item.href} {...ext(item.href)}>{item.label}</a>
 }
 
+/** Round trip to /healthz, refreshed while the page is open: a live number, not a claim. */
+function useLatency() {
+  const [ms, setMs] = useState<number | null | 'down'>(null)
+  useEffect(() => {
+    let alive = true
+    const ping = async () => {
+      const t0 = performance.now()
+      try { await api.health(); if (alive) setMs(Math.round(performance.now() - t0)) } catch { if (alive) setMs('down') }
+    }
+    ping()
+    const id = window.setInterval(ping, 15000)
+    return () => { alive = false; window.clearInterval(id) }
+  }, [])
+  return ms
+}
+
 export function Footer() {
+  const ms = useLatency()
   return (
     <footer className="site-footer">
       <div className="footer-grain" aria-hidden="true" />
@@ -71,7 +84,19 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span className="footer-copy">© {new Date().getFullYear()} Oryn</span>
+          <div className="footer-meta">
+            <span className="footer-copy">© {new Date().getFullYear()} Oryn</span>
+            <span className="footer-build mono">v1.0.0</span>
+            <span className="footer-build mono">openminion 0.1.24</span>
+            <span className="footer-build mono">chain 421614</span>
+          </div>
+          <div className="footer-meta">
+            <span className={`ping ${ms === 'down' ? 'is-down' : ms === null ? '' : 'is-ok'}`} role="status">
+              <i aria-hidden="true" />
+              {ms === 'down' ? 'API unreachable' : ms === null ? 'API' : <>API online <span className="mono tabular">{ms} ms</span></>}
+            </span>
+            <a className="to-top" href="#main" aria-label="Back to top"><ArrowUp aria-hidden="true" /></a>
+          </div>
         </div>
       </div>
     </footer>
