@@ -28,7 +28,7 @@
 /* ================================================================ shared type + motion */
 .section { padding: 160px 0 0; }
 .section-head { max-width: 44rem; }
-.section-title { font: 600 48px/1.08 var(--font-ui); letter-spacing: -0.035em; color: var(--text); text-wrap: balance; }
+.section-title { font: 600 48px/1.08 'Geist Variable', var(--font-ui); letter-spacing: -0.035em; color: var(--text); text-wrap: balance; }
 .section-sub { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--text-2); max-width: 38rem; text-wrap: pretty; }
 .section-sub a { color: var(--text); }
 .ptr { font-family: var(--font-mono); font-size: 0.92em; color: var(--text); text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 1px; text-underline-offset: 4px; background: none; padding: 0; }
@@ -45,9 +45,11 @@
 .hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
 
-.hero-title { margin-top: 0; font: 600 clamp(38px, 5vw, 72px)/1.02 var(--font-ui); letter-spacing: -0.042em; color: var(--text); }
+.hero-title { margin-top: 0; font: 600 clamp(40px, 5.2vw, 76px)/1.04 'Geist Variable', var(--font-ui); letter-spacing: -0.045em; color: #fff; filter: drop-shadow(0 0 48px rgba(118, 232, 192, 0.12)); }
+/* Light falls on the headline from above and picks up the mint of the scan beam below it. */
+.hero-title .word { background: linear-gradient(180deg, #ffffff 15%, #e4f8f0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.06em; }
+.hero-title .line + .line .word { background-image: linear-gradient(180deg, #f4fdf9 0%, #a9ecd3 100%); }
 .hero-title .line { display: block; }
-.hero-title .line + .line { color: #7c8b8a; }
 .word { display: inline-block; animation: word-in 900ms var(--ease-out) both; animation-delay: calc(var(--i) * 70ms + 150ms); }
 .hero-sub { margin-top: 24px; min-height: 24px; font: 500 15px/24px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); white-space: nowrap; animation: fade-up 700ms var(--ease-out) 650ms both; }
 .hero-actions { margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; animation: fade-up 700ms var(--ease-out) 750ms both; }
@@ -223,7 +225,7 @@
 .closing::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 160px; background: linear-gradient(#000, transparent); z-index: -1; }
 .closing::after { content: ''; position: absolute; inset: auto 0 0 0; height: 160px; background: linear-gradient(transparent, #000); z-index: -1; }
 .closing-copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.closing-title { font: 600 clamp(36px, 5.4vw, 72px)/1.02 var(--font-ui); letter-spacing: -0.045em; color: var(--text); text-wrap: balance; }
+.closing-title { font: 600 clamp(36px, 5.4vw, 72px)/1.02 'Geist Variable', var(--font-ui); letter-spacing: -0.045em; color: var(--text); text-wrap: balance; }
 .closing-sub { margin-top: 20px; font-size: 18px; line-height: 28px; color: var(--text-2); }
 .closing .hero-actions { animation: none; }
 
