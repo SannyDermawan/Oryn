@@ -45,12 +45,12 @@
 .hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
 
-.hero-title { margin-top: 0; font: 600 clamp(44px, 7vw, 100px)/0.98 var(--font-ui); letter-spacing: -0.048em; color: var(--text); }
+.hero-title { margin-top: 0; font: 600 clamp(38px, 5vw, 72px)/1.02 var(--font-ui); letter-spacing: -0.042em; color: var(--text); }
 .hero-title .line { display: block; }
 .hero-title .line + .line { color: #7c8b8a; }
 .word { display: inline-block; animation: word-in 900ms var(--ease-out) both; animation-delay: calc(var(--i) * 70ms + 150ms); }
-.hero-sub { margin-top: 28px; max-width: 40rem; font-size: 20px; line-height: 30px; color: var(--text-2); text-wrap: pretty; animation: fade-up 700ms var(--ease-out) 650ms both; }
-.hero-actions { margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; animation: fade-up 700ms var(--ease-out) 750ms both; }
+.hero-sub { margin-top: 24px; min-height: 24px; font: 500 15px/24px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); white-space: nowrap; animation: fade-up 700ms var(--ease-out) 650ms both; }
+.hero-actions { margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; animation: fade-up 700ms var(--ease-out) 750ms both; }
 
 .scroll-cue { position: absolute; left: 50%; bottom: 32px; width: 24px; height: 38px; margin-left: -12px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(242, 246, 245, 0.22); display: flex; justify-content: center; padding-top: 8px; animation: fade-up 700ms var(--ease-out) 1100ms both; }
 .scroll-cue i { width: 2px; height: 7px; border-radius: 2px; background: var(--text); animation: cue 1.8s var(--ease-out) infinite; }
@@ -309,7 +309,9 @@
 .ping i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
 .ping.is-ok i { background: var(--mint); animation: ping 2s var(--ease-out) infinite; }
 .ping.is-down i { background: var(--coral); }
-.to-top { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--hair); color: var(--text-2); transition: color var(--t-fast) var(--ease-out), transform 200ms var(--ease-out); }
-.to-top:hover { color: var(--text); transform: translateY(-2px); }
-.to-top svg { width: 16px; height: 16px; }
 @media (max-width: 760px) { .footer-meta { gap: 10px 12px; } .footer-build { font-size: 12px; } }
+
+.type-prefix { color: var(--text-3); }
+.type-word { color: var(--mint); }
+.type-caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -3px; background: var(--mint); animation: blink 1s steps(1) infinite; }
+@media (max-width: 400px) { .hero-sub { font-size: 12.5px; letter-spacing: 0.05em; } }

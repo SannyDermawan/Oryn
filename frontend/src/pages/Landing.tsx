@@ -6,6 +6,7 @@ import { Footer } from '../components/Footer'
 import { Reveal, useInView, usePrefersReducedMotion, useVisible } from '../components/motion'
 import { Nav } from '../components/Nav'
 import { SignalField } from '../components/SignalField'
+import { Typewriter } from '../components/Typewriter'
 import { ext, links } from '../config'
 
 const REPORT = `#### Oryn · Regression detected | completed equals true
@@ -26,6 +27,8 @@ function Words({ text, from = 0 }: { text: string; from?: number }) {
   )
 }
 
+const TYPED = ['missing fields', 'flipped booleans', 'numbers turned strings', 'silent regressions']
+
 function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-h">
@@ -35,7 +38,7 @@ function Hero() {
           <Words text="Your API returns 200." />
           <Words text="Does it still work?" from={4} />
         </h1>
-        <p className="hero-sub">Catch the regressions a status code hides.</p>
+        <p className="hero-sub"><Typewriter prefix="Catches" words={TYPED} /></p>
         <div className="hero-actions">
           <Link to={links.tryExample} className="btn btn-primary btn-lg">Try it live <ArrowRight aria-hidden="true" /></Link>
           <a href={links.howItWorks} className="btn btn-secondary btn-lg">See how</a>

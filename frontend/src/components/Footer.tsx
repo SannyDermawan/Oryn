@@ -1,4 +1,3 @@
-import { ArrowUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ext, links } from '../config'
@@ -95,7 +94,6 @@ export function Footer() {
               <i aria-hidden="true" />
               {ms === 'down' ? 'API unreachable' : ms === null ? 'API' : <>API online <span className="mono tabular">{ms} ms</span></>}
             </span>
-            <a className="to-top" href="#main" aria-label="Back to top"><ArrowUp aria-hidden="true" /></a>
           </div>
         </div>
       </div>
