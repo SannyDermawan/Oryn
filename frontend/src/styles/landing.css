@@ -18,14 +18,18 @@
 }
 .is-scrolled .nav {
   max-width: 1080px; height: 60px; padding: 0 8px 0 24px;
-  background: rgba(12, 15, 16, 0.62); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-  box-shadow: inset 0 0 0 1px rgba(242, 246, 245, 0.1), 0 16px 48px -16px rgba(0, 0, 0, 0.7);
+  background: rgba(26, 32, 34, 0.6); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 1px rgba(242, 246, 245, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 48px -16px rgba(0, 0, 0, 0.8);
 }
 .nav-brand { justify-self: start; display: inline-flex; border-radius: 8px; padding: 4px 0; }
 .wordmark { display: inline-flex; align-items: center; gap: 8px; font: 600 17px/1 var(--font-ui); color: var(--text); }
-.nav-links { display: flex; gap: 32px; list-style: none; margin: 0; padding: 0; }
-.nav-links a { font-size: 14px; color: var(--text-2); transition: color var(--t-fast) var(--ease-out); }
+.nav-links { position: relative; display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.nav-links a { position: relative; z-index: 1; display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; font-size: 14px; color: var(--text-2); transition: color 300ms var(--ease-out); }
 .nav-links a:hover { color: var(--text); }
+.nav-links a.is-active { color: #050606; }
+/* One pill slides to the section being read. */
+.nav-pill { position: absolute; left: 0; top: 0; height: 36px; width: 0; border-radius: 999px; background: var(--text); opacity: 0; transition: transform 450ms var(--ease-out), width 450ms var(--ease-out), opacity 250ms var(--ease-out); pointer-events: none; }
+.nav-pill.is-on { opacity: 1; }
 .nav-end { justify-self: end; display: flex; align-items: center; gap: 8px; }
 .nav-cta { display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 6px 0 18px; border-radius: 999px; background: var(--text); color: #050606; font-size: 14px; font-weight: 500; transition: background-color var(--t-fast) var(--ease-out), height 450ms var(--ease-out); }
 .nav-cta:hover { background: #fff; }
@@ -333,3 +337,11 @@
 .type-word { color: var(--mint); }
 .type-caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -3px; background: var(--mint); animation: blink 1s steps(1) infinite; }
 @media (max-width: 400px) { .hero-sub { font-size: 12.5px; letter-spacing: 0.05em; } }
+
+/* Anchor jumps land with the section title 112px from the top, just under the floating bar. */
+.section[id] { scroll-margin-top: -48px; }
+.hidden-sec[id] { scroll-margin-top: -8px; }
+@media (max-width: 760px) {
+  .section[id] { scroll-margin-top: 0; }
+  .hidden-sec[id] { scroll-margin-top: 48px; }
+}
