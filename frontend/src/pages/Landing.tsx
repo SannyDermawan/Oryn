@@ -31,23 +31,15 @@ function Hero() {
     <section className="hero" aria-labelledby="hero-h">
       <SignalField />
       <div className="container hero-copy">
-        <a className="hero-pill" href={links.howItWorks}>
-          <span className="hero-pill-tag">OpenMinion agent</span>
-          <span className="hero-pill-text">Proposes the rule, waits for your OK</span>
-          <ArrowRight aria-hidden="true" />
-        </a>
         <h1 id="hero-h" className="hero-title">
           <Words text="Your API returns 200." />
           <Words text="Does it still work?" from={4} />
         </h1>
-        <p className="hero-sub">
-          Oryn compares two JSON responses from the same endpoint against one rule you can read, and shows every item that broke it.
-        </p>
+        <p className="hero-sub">Catch the regressions a status code hides.</p>
         <div className="hero-actions">
-          <Link to={links.tryExample} className="btn btn-primary btn-lg">Try the live example <ArrowRight aria-hidden="true" /></Link>
-          <a href={links.howItWorks} className="btn btn-secondary btn-lg">Watch it work</a>
+          <Link to={links.tryExample} className="btn btn-primary btn-lg">Try it live <ArrowRight aria-hidden="true" /></Link>
+          <a href={links.howItWorks} className="btn btn-secondary btn-lg">See how</a>
         </div>
-        <p className="hero-note">No sign-up. The example calls a real endpoint and a real model.</p>
       </div>
       <a className="scroll-cue" href="#hidden" aria-label="Scroll to the next section"><i aria-hidden="true" /></a>
     </section>
