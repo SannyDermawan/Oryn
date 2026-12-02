@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ext, links } from '../config'
-import { api } from '../lib/api'
 import { Wordmark } from './Logo'
 
 type Item = { label: string; href: string; internal?: boolean }
@@ -53,11 +51,6 @@ function FooterLink({ item }: { item: Item }) {
 }
 
 export function Footer() {
-  const [health, setHealth] = useState<'checking' | 'ok' | 'down'>('checking')
-  useEffect(() => {
-    api.health().then(() => setHealth('ok')).catch(() => setHealth('down'))
-  }, [])
-
   return (
     <footer className="site-footer">
       <div className="footer-grain" aria-hidden="true" />
@@ -78,19 +71,7 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <div className="footer-legal">
-            <span className="footer-copy">© {new Date().getFullYear()} Oryn</span>
-            <a className="footer-link" href={links.faq}>Data and privacy</a>
-            <a className="footer-link" href={links.changelog} {...ext(links.changelog)}>Changelog</a>
-            <span className="footer-meta">Testnet only. No tokens, no accounts.</span>
-          </div>
-          <div className="footer-social">
-            <a className="footer-link" href="#main">Back to top</a>
-            <span className={`status status-${health}`} role="status">
-              <i aria-hidden="true" />
-              {health === 'ok' ? 'All systems normal' : health === 'down' ? 'Server unreachable' : 'Checking'}
-            </span>
-          </div>
+          <span className="footer-copy">© {new Date().getFullYear()} Oryn</span>
         </div>
       </div>
     </footer>

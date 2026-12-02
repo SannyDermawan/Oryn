@@ -247,12 +247,7 @@
 .footer-link { font-size: 17px; line-height: 26px; color: var(--text-3); transition: color var(--t-fast) var(--ease-out); }
 .footer-link:hover { color: var(--text); }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; padding: 28px 0 48px; }
-.footer-legal, .footer-social { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; }
 .footer-copy { font-size: 17px; font-weight: 500; color: var(--text); }
-.status { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text-3); }
-.status i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
-.status-ok i { background: var(--mint); animation: ping 2s var(--ease-out) infinite; }
-.status-down i { background: var(--coral); }
 
 /* ================================================================ responsive */
 @media (max-width: 1100px) {
@@ -303,9 +298,7 @@
   .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
   .footer-link, .footer-col h2, .footer-copy { font-size: 15px; }
   .footer-brand p { font-size: 15px; }
-  .footer-legal, .footer-social { gap: 10px 20px; }
 }
-.footer-meta { font-size: 15px; color: var(--text-3); }
 
 .hero-title .line, .hero-pill { white-space: nowrap; }
 @media (max-width: 760px) {

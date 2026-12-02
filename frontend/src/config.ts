@@ -16,7 +16,6 @@ export const links = {
   readme: `${REPO}#readme`,
   sdkFindings: `${REPO}/blob/main/docs/SDK-FINDINGS.md`,
   evidence: `${REPO}/blob/main/docs/EVIDENCE.md`,
-  changelog: `${REPO}/commits/main`,
   deployments: `${REPO}/blob/main/contracts/DEPLOYMENTS.md`,
   apiDoc: '/README.md',
   sdk: 'https://github.com/openminion/openminion',
