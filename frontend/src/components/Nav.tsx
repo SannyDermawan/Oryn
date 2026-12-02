@@ -1,12 +1,14 @@
 import { Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { links } from '../config'
+import { ext, links } from '../config'
 import { Wordmark } from './Logo'
 
 const items = [
   { label: 'How it works', href: links.howItWorks },
+  { label: 'Proof', href: links.proof },
   { label: 'FAQ', href: links.faq },
+  { label: 'GitHub', href: links.repo },
 ]
 
 export function Nav() {
@@ -33,9 +35,9 @@ export function Nav() {
         <Link to="/" className="nav-brand" aria-label="Oryn home"><Wordmark /></Link>
         <div className="nav-end">
           <ul className="nav-links">
-            {items.map((i) => <li key={i.href}><a className="nav-link" href={i.href}>{i.label}</a></li>)}
+            {items.map((i) => <li key={i.href}><a className="nav-link" href={i.href} {...ext(i.href)}>{i.label}</a></li>)}
           </ul>
-          <Link to={links.app} className="btn btn-secondary btn-sm nav-cta">Open app</Link>
+          <Link to={links.app} className="btn btn-primary btn-sm nav-cta">Open app</Link>
           <button className="btn btn-secondary btn-sm nav-menu" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((v) => !v)}>
             {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />} Menu
           </button>
@@ -43,7 +45,7 @@ export function Nav() {
       </nav>
       <div id="mobile-menu" className={`mobile-menu ${open ? 'is-open' : ''}`} hidden={!open}>
         <ul>
-          {items.map((i) => <li key={i.href}><a className="menu-link" href={i.href} onClick={() => setOpen(false)}>{i.label}</a></li>)}
+          {items.map((i) => <li key={i.href}><a className="menu-link" href={i.href} {...ext(i.href)} onClick={() => setOpen(false)}>{i.label}</a></li>)}
           <li><Link to={links.app} className="btn btn-primary" onClick={() => setOpen(false)}>Open app</Link></li>
         </ul>
       </div>
