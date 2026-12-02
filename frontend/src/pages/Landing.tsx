@@ -281,8 +281,8 @@ function Closing() {
         <h2 id="closing-h" className="closing-title">Check Task #42 yourself</h2>
         <p className="closing-sub">Two real responses, one sentence, one verdict. About ten seconds.</p>
         <div className="hero-actions">
-          <Link to={links.tryExample} className="btn btn-primary btn-lg">Try the live example <ArrowRight aria-hidden="true" /></Link>
-          <Link to={links.paste} className="btn btn-secondary btn-lg">Use my own responses</Link>
+          <Link to={links.tryExample} className="btn btn-primary btn-lg">Try it live <ArrowRight aria-hidden="true" /></Link>
+          <Link to={links.paste} className="btn btn-secondary btn-lg">Use your own JSON</Link>
         </div>
       </div>
     </section>
