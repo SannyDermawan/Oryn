@@ -153,16 +153,43 @@ cd ..\contracts; forge test
 
 Covered: Task #42 regression and fix, all five verdicts, missing vs null, `false`/`0`/`"false"`, `1`/`1.0`, boolean vs number, duplicate ids, order/length independence, >20 failures, 501 items, 129 KiB, duplicate keys (server and client), invalid JSON with line/column, nested values, 101 fields, orders fixture, timeout/429/malformed model output, one-proposal rule, request-size limit, anchor calldata layout. Evaluator: 500 items per side, 10 runs, max < 500 ms asserted (measured ≈1–3 ms).
 
-## Deploy and rollback
+## Deploy
+
+Free setup used for the public demo: the backend (FastAPI + the OpenMinion worker, which also
+serves the web app) runs as a Docker Space on Hugging Face, and Vercel serves the frontend and
+proxies `/api/*` to that Space, so the browser stays on one origin and no CORS is needed.
+No database: responses are checked in memory and never stored; the only state is the SQLite
+rate-limit counter in `/tmp`.
+
+**1. Backend on Hugging Face Spaces**
+
+1. Create a Space: SDK **Docker**, template **Blank**, hardware **CPU basic (free)**.
+2. Upload the two files in [`deploy/huggingface/`](deploy/huggingface/) (`README.md`, `Dockerfile`).
+   The Dockerfile clones this repository's `main`, so the Space holds no code of its own.
+3. Settings → Variables and secrets → add secret `GROQ_API_KEY`. Optionally add
+   `ORYN_ANCHOR_PRIVATE_KEY` (a testnet-only key with Arbitrum Sepolia ETH) to enable
+   Anchor on-chain. Public settings (model, contract, RPC) are baked into the image.
+4. When the build finishes, open `https://<user>-<space>.hf.space/readyz`; every check should be `true`.
+5. To ship new commits, use Settings → **Factory rebuild**.
+
+**2. Frontend on Vercel**
+
+1. Import this repository, set **Root Directory** to `frontend`. [`frontend/vercel.json`](frontend/vercel.json)
+   sets the Vite build and the rewrites.
+2. If your Space URL is not `https://sannydermawan-oryn.hf.space`, replace that host in
+   `frontend/vercel.json` (four rewrites) before deploying.
+3. Check: the footer shows "API online", and `python scripts/live_check.py --base https://<your-vercel-domain>` passes.
+
+**Any other Docker host** (Render, Cloud Run, Fly):
 
 ```sh
-docker build -t oryn:release .
-docker run --rm -p 8080:8080 --env-file .env \
-  --mount type=bind,src=/abs/path/.openminion,dst=/home/oryn/.openminion,readonly \
-  -e ORYN_AGENT_CONFIG=/home/oryn/.openminion/<path>/agents.json oryn:release
+docker build -t oryn .
+docker run --rm -p 8080:8080 -e GROQ_API_KEY=... oryn
 ```
 
-Run one instance behind an HTTPS reverse proxy with request-body logging off; mount `ORYN_QUOTA_DB` on a persistent volume. On release record the git SHA, image digest, provider/model and URL, then check `/healthz`, `/readyz`, `scripts/live_check.py --base https://HOST`, both entry paths in a private window, and Copy report. **Rollback:** redeploy the previous image digest with the matching provider config (config and quota DB live outside the image).
+The image carries a sanitized agent config ([`deploy/agents.json`](deploy/agents.json): no keys, no
+machine paths; each run gets a private `OPENMINION_HOME`). `FORWARDED_ALLOW_IPS=*` lets rate limits see
+the real client behind the host's proxy. **Rollback:** redeploy the previous commit or image digest.
 
 ## Repository map
 
@@ -173,10 +200,11 @@ contracts/       Foundry project: OrynReportRegistry + tests + deploy script
 fixtures/        tasks/ (Task #42) and orders/ demo snapshots
 tests/           pytest suites
 scripts/         start, provider setup, live model check, reference recorder
+deploy/          sanitized agent config and the Hugging Face Space files
 docs/            SDK findings and design notes
 archive/         the earlier Flask prototype, kept for reference
 ```
 
 ## Design reference
 
-Landing rhythm and motion follow [hoppscotch.com](https://hoppscotch.com/) (meteors, conic spinning borders, background shine, pointer spotlight cards, 64 s marquee, tab cross-fades at 500 ms with 200/300 ms delays, 150 ms `cubic-bezier(.4,0,.2,1)` hovers); the workspace follows [hoppscotch.io](https://hoppscotch.io/)'s request bar → tabs → response pane. Timings were measured from recordings with `scripts/reference/record.py`. Colours: true-black canvas with the PRD accents mint `#76E8C0` (actions), coral `#FF9B97` (failures), amber `#F2CB80` (clarification). Type: Inter (UI), Plus Jakarta Sans (display), IBM Plex Mono (values, paths, JSON). `prefers-reduced-motion` shows final states immediately.
+True-black canvas, one mint accent (`#76E8C0`) for live product moments, coral (`#FF9B97`) for failures and the JSON Pointer underline, amber (`#F2CB80`) for clarification. Type: Geist (headlines), Inter (UI), IBM Plex Mono (values, paths, JSON). Motion always shows the product working: the hero's scan beam flags regressions, "How it works" is an auto-playing Task #42 run, and the proof cards resolve as they enter. Animations pause off screen and `prefers-reduced-motion` shows final states.
