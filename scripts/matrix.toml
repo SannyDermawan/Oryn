@@ -1,0 +1,37 @@
+# Provider matrix configuration. Keys are read from the environment or .env, never stored here.
+samples = 3
+timeout_seconds = 60
+# Python used for the runs; point it at a venv with the SDK version under test.
+python = ".venv-next/Scripts/python.exe"
+
+[[target]]
+name = "groq · qwen3.8-27b"
+config = "deploy/agents.json"
+model = "qwen/qwen3.8-27b"
+key_env = "GROQ_API_KEY"
+tokens_per_minute = 7000
+
+[[target]]
+name = "groq · gpt-oss-120b"
+config = "deploy/agents.json"
+model = "openai/gpt-oss-120b"
+key_env = "GROQ_API_KEY"
+tokens_per_minute = 7000
+
+[[target]]
+name = "groq · gpt-oss-20b"
+config = "deploy/agents.json"
+model = "openai/gpt-oss-20b"
+key_env = "GROQ_API_KEY"
+tokens_per_minute = 7000
+
+[[target]]
+name = "cortensor-portal · oss-20b"
+config = ".matrix/portal/agents.json"
+model = "oss-20b"
+key_env = "CORTENSOR_API_KEY"
+tokens_per_minute = 6000
+
+[not_tested]
+"Gemma4 via Cortensor" = "needs access coordinated with the Cortensor team"
+"Local models (Ollama / llama.cpp)" = "no local model runtime on the test machine"

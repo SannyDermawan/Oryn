@@ -14,3 +14,7 @@ contracts/cache/
 contracts/broadcast/*/31337/
 *.log
 .claude/
+.venv-next/
+drafts/
+.matrix/
+.oryn/
