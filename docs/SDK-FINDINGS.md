@@ -1,6 +1,17 @@
-# OpenMinion 0.1.24 — findings from building Oryn
+# OpenMinion findings from building Oryn
 
-Two reproducible observations from integrating `openminion==0.1.24` (Python 3.14, Windows 11). Both are read from the installed package source, so anyone can verify them without a provider key.
+Found while building Oryn on `openminion` 0.1.24 and re-checked on 0.1.25 where noted (Python 3.14, Windows 11).
+Searched the upstream tracker on 8 December 2026 before writing the status line of each finding.
+
+| # | Finding | Kind | Upstream |
+|---|---|---|---|
+| 1 | No per-run limit on tool calls | Enhancement | No matching issue found |
+| 2 | Sessions persist under `OPENMINION_HOME` | Enhancement | No matching issue found |
+| 3 | Injected `task_update` drops correct tool calls | Bug | **Already reported:** [#719](https://github.com/openminion/openminion/issues/719), [#718](https://github.com/openminion/openminion/issues/718), [#895](https://github.com/openminion/openminion/issues/895), [#870](https://github.com/openminion/openminion/issues/870), [#927](https://github.com/openminion/openminion/issues/927), [#900](https://github.com/openminion/openminion/issues/900). Oryn confirms and adds measurements |
+| 4 | A clarification answer needs an explicit instruction | Rough edge | Related: [#941](https://github.com/openminion/openminion/issues/941) |
+| 5 | A finished tool is recorded as "ended before tool call completed" | Bug | No matching issue found; report drafted |
+| 6 | Pinned memory blocks never reach a turn | Bug | No matching issue found; report drafted |
+| 7 | Scheduled tasks need the daemon and a model turn | Limitation | Documented behaviour |
 
 ## 1. No per-run cap on tool calls; “exactly one proposal” must live in the adapter
 
@@ -37,6 +48,8 @@ Select-String -Path .venv\Lib\site-packages\openminion\base\config\bootstrap.py 
 
 ## 3. Every custom tool gets a reserved `task_update` argument that can silently drop a correct tool call
 
+**Confirms and extends** upstream [#719](https://github.com/openminion/openminion/issues/719) (first turn ends with "please restate") and [#718](https://github.com/openminion/openminion/issues/718) (Groq HTTP 400), reported by other builders. What Oryn adds: schema and prompt sizes before and after not offering the argument, and a per-model comparison in [PROVIDER-MATRIX.md](PROVIDER-MATRIX.md).
+
 **Case.** Live run on Groq (`qwen/qwen3.8-27b`, free tier) for *Every order must have status equal to "paid".*
 
 **Expectation.** The model calls `propose_equals(field="status", literal_json="paid")` and the decorated function runs.
@@ -68,9 +81,37 @@ All of this is in `oryn/agent_worker.py::tolerate_stray_task_update` and covered
 
 **Expectation.** The model proposes `propose_equals(completed, true)`.
 
-**Actual.** The session history was replayed correctly (6 messages instead of 4), but `qwen/qwen3.8-27b` answered in plain text (`finish_reason=stop`, 758 chars, no tool call). After the reply was phrased as an instruction (*"The developer answered your clarifying question with "completed"… call exactly one of propose_exists, propose_type or propose_equals"*), the model called `propose_equals {"field":"completed","literal_json":"true"}`. The runtime then rejected that turn for the missing `task_update` (§3), which Oryn now handles.
+**Actual.** The session history was replayed (6 messages instead of 4), but `qwen/qwen3.8-27b` answered in plain text (`finish_reason=stop`, 758 chars, no tool call). After the reply was phrased as an instruction (*"The developer answered your clarifying question with "completed"… call exactly one of propose_exists, propose_type or propose_equals"*), the model called `propose_equals {"field":"completed","literal_json":"true"}`. The runtime then rejected that turn for the missing `task_update` (§3), which Oryn now handles.
+
+**Checked again on 8 December** (`python scripts/probes/session_continuity.py`): the question is replayed on turn 2 because Oryn stops turn 1 early. A turn that completes is not replayed to a new `Agent` without a `thread_id`, which is what [#941](https://github.com/openminion/openminion/issues/941) describes.
 
 **Suggestion.** A documented pattern for "answer to the agent's own question" turns, for example a typed `Agent.answer(question_id, value)` that carries the pending clarification, would make sessions predictable across models.
+
+## 5. A tool that ran is recorded as not completed when it sets `cancel_event`
+
+**Case.** A single-decision agent sets `cancel_event` inside the tool once it has what it needs.
+
+**Expectation.** The transcript says the tool ran.
+
+**Actual.** The handler completes and its side effect happens, but the call is closed as `TURN_INTERRUPTED` — *"Turn ended before tool call completed."* — and the next turn on the session is told so. `modules/brain/adapters/tool/results.py` calls `raise_if_cancelled()` right after the handler returns. For a send or pay tool the model would be right to retry.
+
+**Reproduce** (no key): `python scripts/probes/cancel_after_tool.py`. Present in 0.1.24, 0.1.25 and the `dev` source.
+
+**What Oryn does.** Nothing is at risk: its only affected tool asks a question. The proposer example cancels from the approval callback, where the tool has not run.
+
+## 6. `openminion memory blocks pin` succeeds, but the block never reaches a turn
+
+**Case.** Keep the approved rules of an endpoint in agent memory.
+
+**Actual.** The CLI returns `ok: true`, the block lists, and no model request ever contains it, with `runtime.memory_enabled` true or false. `ContextConfig.memory_blocks_enabled` is `False`, `load_config()` ignores its arguments, and no construction site passes another value.
+
+**Reproduce** (no key): `python scripts/probes/memory_blocks.py`. Verified on 0.1.25; the loader is the same on `dev`.
+
+**What Oryn does.** Approved rules are kept in a plain suite file (`oryn/suite.py`) and rerun without a model.
+
+## 7. Scheduling fits agents that think on each tick, not deterministic checks
+
+`openminion cron create` stores an instruction that runs as a model turn inside the daemon; `cron run` only queues it, and without `openminion daemon start` nothing executes. We found no documented way to give a scheduled turn the functions an `Agent(tools=...)` holds in our process. A periodic Oryn check needs no model, so `python -m oryn.suite watch` does it. Probe: `python scripts/probes/cron_task.py`.
 
 ## Live results
 
