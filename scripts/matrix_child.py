@@ -45,6 +45,8 @@ def _record(request, response) -> None:
     call["offered_tools"] = [(t.get("function") or t).get("name") for t in tools]
     call["tool_schema_chars"] = len(json.dumps(tools)) if tools else 0
     call["task_update_offered"] = "task_update" in json.dumps(tools)
+    # The SDK's text fallback instruction, sent next to native tools under the "hybrid" strategy.
+    call["json_contract_in_prompt"] = "Tool-calling contract" in json.dumps(body.get("messages") or [])
     for header in ("x-request-id", "retry-after"):
         if response.headers.get(header):
             call[header.replace("x-", "").replace("-", "_")] = response.headers[header]

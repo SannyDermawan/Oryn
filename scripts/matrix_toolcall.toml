@@ -1,0 +1,33 @@
+# A/B of the provider tool_call_strategy. "native" needs .matrix/native/agents.json:
+# deploy/agents.json with providers.groq.tool_call_strategy = "native".
+samples = 3
+timeout_seconds = 60
+python = ".venv-next/Scripts/python.exe"
+
+[[target]]
+name = "groq · qwen3.8-27b · hybrid"
+config = "deploy/agents.json"
+model = "qwen/qwen3.8-27b"
+key_env = "GROQ_API_KEY"
+tokens_per_minute = 7000
+
+[[target]]
+name = "groq · qwen3.8-27b · native"
+config = ".matrix/native/agents.json"
+model = "qwen/qwen3.8-27b"
+key_env = "GROQ_API_KEY"
+tokens_per_minute = 7000
+
+[[target]]
+name = "groq · gpt-oss-120b · hybrid"
+config = "deploy/agents.json"
+model = "openai/gpt-oss-120b"
+key_env = "GROQ_API_KEY"
+tokens_per_minute = 7000
+
+[[target]]
+name = "groq · gpt-oss-120b · native"
+config = ".matrix/native/agents.json"
+model = "openai/gpt-oss-120b"
+key_env = "GROQ_API_KEY"
+tokens_per_minute = 7000

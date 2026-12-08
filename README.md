@@ -23,7 +23,7 @@
     <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white">
     <img alt="React 19" src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB">
     <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
-    <img alt="Tests" src="https://img.shields.io/badge/Tests-69_pytest_·_6_vitest_·_10_forge-F2CB80?style=for-the-badge&labelColor=0B0B0B">
+    <img alt="Tests" src="https://img.shields.io/badge/Tests-95_pytest_·_6_vitest_·_10_forge-F2CB80?style=for-the-badge&labelColor=0B0B0B">
     <img alt="Arbitrum Sepolia 421614" src="https://img.shields.io/badge/Arbitrum_Sepolia-421614-28A0F0?style=for-the-badge">
     <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge"></a>
   </p>
@@ -35,7 +35,13 @@
 
 | A real model-backed run | Tested | One repeatable workflow |
 |---|---|---|
-| OpenMinion 0.1.24 with Groq `qwen/qwen3.8-27b`: 3 of 3 live runs proposed the right rule, median 9.3 s ([evidence](docs/EVIDENCE.md)) | 69 backend tests (evaluator, API, the SDK worker), 6 frontend tests, 10 contract tests including a 1024-run fuzz | Two responses + one sentence → one confirmed rule → a verdict with the JSON path of every failing item, ready to paste into a PR |
+| OpenMinion 0.1.24 with Groq `qwen/qwen3.8-27b`: 3 of 3 live runs proposed the right rule, median 9.3 s ([evidence](docs/EVIDENCE.md)) | 95 backend tests (evaluator, API, the SDK worker, suites, the matrix and a real-SDK example), 6 frontend tests, 10 contract tests including a 1024-run fuzz | Two responses + one sentence → one confirmed rule → a verdict with the JSON path of every failing item, ready to paste into a PR |
+
+## The story
+
+Oryn catches the API regressions a 200 hides. Describe what must stay true in one sentence; an OpenMinion agent proposes a strict rule, you approve it, and plain Python checks every item.
+
+Building it doubled as a stress test of OpenMinion: the same cases run across three models on 0.1.25 ([provider matrix](docs/PROVIDER-MATRIX.md)), and what broke is written up with keyless reproductions, separating what others had already reported from what is new ([findings](#findings-and-upstream-contributions)).
 
 ---
 
@@ -51,7 +57,7 @@ Built for [Cortensor Hackathon #5](https://dorahacks.io/hackathon/2418/detail) (
 | 1–5 minute demo video | _Link added with the submission PR_ |
 | Building Blocks Tested: what was used, what worked, what did not | [Building blocks tested](#building-blocks-tested) |
 | What We Learned: actionable product feedback | [What we learned](#what-we-learned), details in [docs/SDK-FINDINGS.md](docs/SDK-FINDINGS.md) |
-| Bugs with steps, expected and actual behavior, safe evidence | [Bugs and rough edges](#bugs-and-rough-edges-found) |
+| Bugs with steps, expected and actual behavior, safe evidence | [Findings and upstream contributions](#findings-and-upstream-contributions) |
 | Portal / Gemma4 (optional) | [Cortensor Portal](#cortensor-portal) |
 | Licensed code, disclosed dependencies, no secrets | [Dependencies and licenses](#dependencies-and-licenses). Keys live only in `.env` (git-ignored) or host secrets |
 
@@ -100,7 +106,7 @@ Each interpretation runs [`oryn/agent_worker.py`](oryn/agent_worker.py) in its o
 1. **A typed `Agent` with four tools.** `propose_exists`, `propose_type` and `propose_equals` are actions, so they have no read-only scope. `ask_clarification` changes nothing, so it is `READ_ONLY`.
 2. **The action policy asks before an action runs.** OpenMinion calls `approval_callback` before any `propose_*` tool executes. Oryn records the proposed rule there and declines in-run, so the model never executes anything. You confirm in the browser.
 3. **`cancel_event` ends the turn** as soon as the one proposal is held, which skips a closing model call nobody reads.
-4. **Sessions carry clarifications.** When the agent asks a question, the server keeps that session's home for 10 minutes; your answer runs with the same `session_id`, so the model sees its own question.
+4. **Sessions carry clarifications.** When the agent asks a question, the server keeps that session's home for 10 minutes; your answer runs with the same `session_id`, so the model sees its own question. This works because Oryn stops the first turn early; see [finding 4](#findings-and-upstream-contributions).
 5. **Diagnostics come back to the UI.** `AgentRunResult.run_state`, `run_id`, `stats` and the approval id are shown under *How OpenMinion produced this*.
 
 ```python
@@ -136,36 +142,68 @@ sequenceDiagram
 
 | Building block | How Oryn uses it | Result |
 |---|---|---|
-| `Agent` + `@tool` | Typed agent, four tools, one decision per turn | ✅ Works. The model picks the right tool on every recorded canonical run |
+| `Agent` + `@tool` | Typed agent, four tools, one decision per turn | ✅ Works. Accuracy depends heavily on the model, see the [provider matrix](#provider-matrix) |
 | Permissions (`min_scope`) | `READ_ONLY` question runs freely; proposals need approval | ✅ Works as documented |
-| Human approval (`approval_callback`) | Holds the proposal; the human confirms in the browser | ✅ Works. `approvalGate: held` with SDK approval ids such as `50hnrfdyd` |
-| Sessions (`session_id`) | Clarifying answer continues the same session | ⚠️ Works after a nudge: the model replied in plain text until the answer was phrased as an instruction ([#4](#bugs-and-rough-edges-found)) |
-| Cancellation (`cancel_event`) | Stops the turn once the proposal is held | ✅ Works; saves one model call |
+| Human approval (`approval_callback`) | Holds the proposal; the human confirms in the browser | ✅ Works. Also packaged as a [standalone example](examples/approval_gated_proposer) |
+| Sessions (`session_id`) | A clarifying answer continues the same session | ⚠️ Works after phrasing the answer as an instruction; a completed turn is not replayed ([#941](https://github.com/openminion/openminion/issues/941)) |
+| Cancellation (`cancel_event`) | Stops the turn once the proposal is held | ⚠️ Saves a model call, but a tool that already ran is then recorded as not completed |
 | Diagnostics (`run_state`, `stats`, `run_id`) | Shown in the workspace | ✅ Works |
-| Models / providers (`openminion setup`) | Groq preset, `--check-provider` | ✅ Works. Free tier allows one or two runs a minute |
-| Entry task context (`task_update`) | Not used by Oryn, but injected into every tool | ❌ Silently dropped correct tool calls and caused Groq HTTP 400s ([#3](#bugs-and-rough-edges-found)) |
-| Tool-call limits | Needed exactly one proposal | ⚠️ No per-run cap; enforced in Oryn's adapter ([#1](#bugs-and-rough-edges-found)) |
-| Memory, self-improvement, planner | Turned off: a stateless one-decision agent does not need them | Not tested. They cost tokens the free tier does not have |
-| Skills, delegation, scheduling | Not needed for this workflow | Not tested |
+| Providers (`openminion setup`) | Groq, three models | ⚠️ Works; free tier allows one or two runs a minute |
+| Entry task context (`task_update`) | Not used by Oryn, but injected into every tool | ❌ Drops correct tool calls (already reported upstream) |
+| Memory blocks (`memory blocks pin`) | Tried for remembering approved rules | ❌ Pinned blocks never reach a turn. Oryn keeps rules in a suite file instead |
+| Scheduling (`openminion cron`) | Tried for periodic checks | ⚠️ Tested, not used: runs a model turn inside the daemon; our check needs no model |
+| Tool-call limits | Needed exactly one proposal | ⚠️ No per-run cap; enforced in Oryn's adapter |
+| Skills, delegation | Not needed for this workflow | Not tested |
 
-## Bugs and rough edges found
+## Findings and upstream contributions
 
-Environment: `openminion==0.1.24`, Python 3.14, Windows 11, Groq `qwen/qwen3.8-27b`. Full write-ups with source references: [docs/SDK-FINDINGS.md](docs/SDK-FINDINGS.md).
+Searched the tracker on 8 December 2026 before assigning a status. Details and source references: [docs/SDK-FINDINGS.md](docs/SDK-FINDINGS.md).
 
-| # | Steps to reproduce | Expected | Actual | Evidence |
+| # | Finding | Original or confirming | Reproduce (no key) | Status |
 |---|---|---|---|---|
-| 1 | Run any `Agent` that must make exactly one tool call | A `max_tool_calls` option on `Agent.run` | No per-run cap; only `agent_loop_max_steps` (default 100) and `max_tools_per_turn`, which limits tools offered, not calls made | `base/config/runtime`, `tool_selection/models.py`; Oryn rejects ≠ 1 proposal in `normalize()` |
-| 2 | Run `Agent(session_id=...)` twice in a stateless service | An ephemeral session option | `bootstrap_env` sets `OPENMINION_HOME` by default, so runs write and resume state under the user's home | `base/config/bootstrap.py`; Oryn isolates each run in a temp home |
-| 3 | *Every order must have status equal to "paid"* on Groq with four custom tools | `propose_equals(status, "paid")` runs | The SDK adds a `task_update` argument to every tool and tells the model to fill it. When the model fills it imperfectly, strict validation turns the turn into *"I could not safely update the task conditions"* and the correct call is dropped. Groq also rejects some values with **HTTP 400 tool call validation failed**. Tool schema 7,302 chars for four small tools | Provider request captured; entry prompt 4,806 tokens. Fixed in Oryn: 1,602 chars, 3,151 tokens, clean calls |
-| 4 | Turn 1 *It should be fine.* → `ask_clarification`; turn 2 answer `completed` in the same `session_id` | The model proposes a rule | History replays correctly (6 messages) but the model answers in plain text. Phrasing the answer as an instruction fixes it | request `1f3d4401db784f5d` |
+| 5 | A tool that ran is recorded as "ended before tool call completed" when it sets `cancel_event`; a send or pay tool would look safe to retry | New | `python scripts/probes/cancel_after_tool.py` | Report drafted |
+| 6 | `memory blocks pin` succeeds, but the block never reaches a turn: `memory_blocks_enabled` cannot be turned on | New | `python scripts/probes/memory_blocks.py` | Report drafted |
+| 3 | Injected `task_update` turns a correct tool call into "please restate the task"; Groq also rejects some values with HTTP 400 | Confirms [#719](https://github.com/openminion/openminion/issues/719), [#718](https://github.com/openminion/openminion/issues/718), [#895](https://github.com/openminion/openminion/issues/895) | matrix case `task42-no-hardening` | Data drafted for #719 |
+| 4 | A clarification answer needs an explicit instruction, and only an interrupted turn is replayed | Related to [#941](https://github.com/openminion/openminion/issues/941) | `python scripts/probes/session_continuity.py` | Documented |
+| 1 | No per-run limit on tool calls | Enhancement | – | Documented |
+| 2 | No ephemeral session option for stateless services | Enhancement | – | Documented |
 
 ## What we learned
 
-1. **Make `task_update` opt-in per tool.** It is the largest source of failures we saw: the model chose correctly and the runtime dropped it. Skipping it for tools on a typed `Agent`, and not telling the model to fill an argument the developer never declared, would fix it.
-2. **Add `max_tool_calls` and an `ephemeral=True` session to `Agent`.** Single-decision agents in web services need both; today they take process isolation and adapter checks.
-3. **Document the token cost of a minimal agent.** A default-config run used 4 model calls and 8,035 input tokens, the whole free-tier minute on Groq. After hardening (memory, planner, self-improvement off; no `task_update`) it is about 4 K.
-4. **Give clarifications a typed API,** for example `Agent.answer(question_id, value)`, so session continuations behave the same across models.
-5. **Approval gates fit "AI proposes, code executes" well.** Holding the action, showing it to a human and executing it elsewhere needed no workaround. This pattern is worth a starter template.
+1. **Cancellation should not rewrite history.** If a handler returned, the transcript should say so. This matters most for the agents that need approval gates: the ones that send, pay or delete.
+2. **A CLI that writes should have a reader.** Memory blocks can be pinned and listed while no turn can ever use them; either wire the flag or warn on `pin`.
+3. **`task_update` should be opt-in per tool.** In our runs it was the difference between a tool running and "please restate the task".
+4. **Pick the model per workflow.** On the same five cases `qwen3.8-27b` was far steadier than the two `gpt-oss` models, mostly on knowing when to ask.
+5. **Add `max_tool_calls`, an ephemeral session and a typed answer to a clarification.** Single-decision agents need all three and currently build them around the SDK.
+6. **Approval gates fit "AI proposes, code executes" well.** Holding the action, showing it to a person and executing it elsewhere needed no workaround.
+
+## Provider matrix
+
+54 runs on `openminion==0.1.25` through Oryn's worker, 3 samples per case, 6 cases per model (including one with our `task_update` workaround off). Full table, latency, tokens and failure kinds: [docs/PROVIDER-MATRIX.md](docs/PROVIDER-MATRIX.md); raw data with request ids: [docs/matrix/](docs/matrix).
+
+| Model (Groq) | Runs passed | Weakest case |
+|---|---|---|
+| `qwen/qwen3.8-27b` | 16/18 | two conditions at once: proposed instead of asking (2/3) |
+| `openai/gpt-oss-120b` | 10/18 | session continuation and the no-workaround case (1/3 each) |
+| `openai/gpt-oss-20b` | 12/18 | two conditions at once (0/3) |
+
+Samples are small, so read them as observations. The approval gate means a wrong proposal is something you see and correct, not something that runs.
+
+```powershell
+python scripts/provider_matrix.py          # paced to rate limits, resumes where it stopped
+```
+
+## Rule suites: rerun without a model
+
+Rules you confirmed can be saved per endpoint and checked again in CI or on a schedule. No model, no key.
+
+```powershell
+python -m oryn.suite run examples/suites/tasks.json --report            # exit 1 on a failing rule
+python -m oryn.suite add my.json --op equals --field status --value '"paid"' --baseline old.json --current https://api.example.com/orders
+python -m oryn.suite watch examples/suites/cortensor-gateway.json --every 300
+```
+
+`examples/suites/cortensor-gateway.json` guards the public Cortensor gateway `/health` response: status, maintenance mode and service name. History records counts and JSON paths, never values. This is a local tool; the web server never fetches URLs for you.
 
 ## Live results
 
@@ -183,7 +221,7 @@ Reproduce with `python scripts/live_check.py --samples 3`. More in [docs/EVIDENC
 
 ## Cortensor Portal
 
-Portal is optional for this hackathon. Oryn is not tested on Portal yet: the access key is still being coordinated through the Cortensor Discord. The integration path is ready:
+Portal is optional for this hackathon. Oryn is not tested on Portal yet: we have no Portal API key. The integration path and a matrix target are ready:
 
 ```powershell
 $env:CORTENSOR_API_KEY = '<portal key>'
@@ -259,7 +297,7 @@ The banner at the top of the workspace always says what just happened and offers
 
 | Suite | Command | Result |
 |---|---|---|
-| Evaluator, API contract, SDK worker, anchoring | `.\.venv\Scripts\python -m pytest -q` | 69 passed |
+| Evaluator, API, SDK worker, anchoring, suites, matrix, proposer example | `.\.venv\Scripts\python -m pytest -q` | 95 passed |
 | Frontend unit | `cd frontend; npx vitest run` | 6 passed |
 | Contract, 1024 fuzz runs | `cd contracts; forge test` | 10 passed |
 | Real model, end to end | `python scripts/live_check.py --samples 3` | 3/3 canonical, see [Live results](#live-results) |
@@ -310,10 +348,10 @@ The image carries a sanitized agent config with no keys and no machine paths, an
 
 **Roadmap**
 
-- Run against live URLs and CI: fetch Before from the main deployment and After from a preview, fail the job on a regression.
-- Several rules per check, saved per endpoint as a reusable suite.
+- Wire rule suites into CI: baseline from the main deployment, current from a preview.
+- Save a confirmed rule to a suite from the web app.
 - Portal as the default hosted model once tool calls are confirmed there.
-- Report the `task_update` and session findings upstream as OpenMinion issues with fix PRs.
+- Fix PRs for the two new findings once maintainers confirm the intended behaviour.
 
 ## Dependencies and licenses
 
@@ -335,9 +373,10 @@ oryn/            FastAPI app, evaluator, OpenMinion worker, quotas, optional anc
 frontend/        React + TypeScript + Vite (landing /, workspace /app)
 contracts/       Foundry project: OrynReportRegistry, tests, deploy script
 deploy/          sanitized agent config and the Hugging Face Space files
+examples/        approval-gated proposer, rule suites
 fixtures/        Task #42 and orders demo responses
 tests/           pytest suites
-scripts/         start, provider setup, live model check
+scripts/         start, provider setup, live check, provider matrix, SDK probes
 docs/            SDK findings, live evidence, README images
 archive/         the earlier Flask prototype, kept for reference
 ```

@@ -40,10 +40,14 @@ def judge(expect: dict, outcome: dict) -> tuple[bool, str]:
         return False, f"http_{next(s for s in reversed(statuses) if s and s >= 400)}"
     if "timeout" in exception.get("type", "").lower() or "timed out" in exception.get("message", "").lower():
         return False, "timeout"
-    if calls and not any(c.get("tool_calls") for c in calls):
-        return False, "plain_text_no_tool"
-    if any(c.get("tool_calls") for c in calls):
+    if "empty_provider_response" in texts or "empty_provider_response" in exception.get("message", "").lower():
+        return False, "empty_response"
+    # submit_output is the SDK's own routing call, not a tool the model was asked to use.
+    chosen = [t for c in calls for t in c.get("tool_calls") or [] if t.get("name") != "submit_output"]
+    if chosen or any(c.get("text_tool_call") for c in calls):
         return False, "tool_called_but_not_run"
+    if calls:
+        return False, "plain_text_no_tool"
     return False, "error_before_model_call" if not calls else "no_proposal"
 
 

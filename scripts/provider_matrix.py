@@ -121,12 +121,18 @@ def main() -> None:
     parser.add_argument("--only", help="substring of the target name")
     parser.add_argument("--cases", help="comma-separated case names")
     parser.add_argument("--out")
-    parser.add_argument("--report-only", help="rebuild the Markdown from a saved JSON file")
+    parser.add_argument("--report-only", help="re-judge a saved JSON file and rebuild the Markdown")
+    parser.add_argument("--report", default=str(ROOT / "docs" / "PROVIDER-MATRIX.md"))
     args = parser.parse_args()
-    report = ROOT / "docs" / "PROVIDER-MATRIX.md"
+    report = Path(args.report)
 
     if args.report_only:
-        saved = json.loads(Path(args.report_only).read_text(encoding="utf-8"))
+        source = Path(args.report_only)
+        saved = json.loads(source.read_text(encoding="utf-8"))
+        for run in saved["runs"]:
+            if run["failure"] != "timeout":
+                run["passed"], run["failure"] = judge(CASES[run["case"]]["turns"][run["turn"] - 1][1], run)
+        source.write_text(json.dumps(saved, indent=1), encoding="utf-8")
         report.write_text(render_markdown(saved["meta"], saved["runs"]), encoding="utf-8")
         return
 

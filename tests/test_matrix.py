@@ -39,6 +39,10 @@ def test_judge_explains_missing_proposals():
     called = {"calls": [{"status": 200, "tool_calls": [{"name": "propose_equals"}]}]}
     assert judge(RULE, called)[1] == "tool_called_but_not_run"
     assert judge(RULE, {"timed_out": True})[1] == "timeout"
+    routing_only = {"calls": [{"status": 200, "tool_calls": []}, {"status": 200, "tool_calls": [{"name": "submit_output"}]}]}
+    assert judge(RULE, routing_only)[1] == "plain_text_no_tool"
+    empty = {"calls": [{"status": 200}], "runs": [{"output_text": "EMPTY_PROVIDER_RESPONSE: nothing usable"}]}
+    assert judge(RULE, empty)[1] == "empty_response"
     assert judge(RULE, {"calls": [], "exception": {"type": "ValueError", "message": "x"}})[1] == "error_before_model_call"
 
 
