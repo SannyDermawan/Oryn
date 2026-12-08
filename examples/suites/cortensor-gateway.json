@@ -1,0 +1,10 @@
+{
+  "name": "Cortensor Portal gateway health",
+  "baseline": "examples/suites/cortensor-gateway.baseline.json",
+  "current": "https://api.cortensor.app/health",
+  "rules": [
+    { "op": "equals", "field": "status", "value": "ok" },
+    { "op": "equals", "field": "maintenance_mode", "value": "off" },
+    { "op": "type", "field": "service", "type": "string" }
+  ]
+}

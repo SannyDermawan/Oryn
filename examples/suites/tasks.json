@@ -1,0 +1,8 @@
+{
+  "name": "Task #42",
+  "baseline": "fixtures/tasks/before.json",
+  "current": "fixtures/tasks/after.json",
+  "rules": [
+    { "op": "equals", "field": "completed", "value": true }
+  ]
+}
