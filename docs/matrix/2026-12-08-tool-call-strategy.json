@@ -1,0 +1,2836 @@
+{
+ "meta": {
+  "date": "2026-12-08",
+  "python": "3.14.6",
+  "os": "Windows 11",
+  "samples": 3,
+  "not_tested": {
+   "groq \u00b7 qwen3.8-27b \u00b7 hybrid (stopped early)": "rate limited three times in a row",
+   "groq \u00b7 qwen3.8-27b \u00b7 native (stopped early)": "rate limited three times in a row"
+  },
+  "cases": {
+   "orders": "`status equals \"paid\"`",
+   "vague": "asks one clarifying question",
+   "continuation": "turn 2 of the same session proposes a rule on `completed`"
+  },
+  "sdk": "0.1.25",
+  "config": "scripts/matrix_toolcall.toml"
+ },
+ "runs": [
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 hybrid",
+   "model": "qwen/qwen3.8-27b",
+   "case": "orders",
+   "sample": 1,
+   "turn": 1,
+   "requestId": "05662e62621d40b9",
+   "passed": true,
+   "failure": "",
+   "seconds": 10.16,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "equals",
+     "field": "status",
+     "value": "paid"
+    },
+    "summary": "Every item must have \"status\" equal to \"paid\".",
+    "tool": "propose_equals",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "call_1ea968f64e43485fba64ad20f32e2172_1"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3a4pye6wtbz0ajvz55vc6",
+     "finish_reason": "stop",
+     "tool_calls": [],
+     "text": "{\"tool_calls\":[{\"name\":\"propose_equals\",\"arguments\":{\"field\":\"status\",\"literal_json\":\"\\\"paid\\\"\"}}]}",
+     "text_tool_call": true,
+     "task_update_in_reply": false,
+     "input_tokens": 3183,
+     "output_tokens": 25
+    },
+    {
+     "status": 400,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3a5abe1gbpjtwzjwm18rz",
+     "error": "{\"error\":{\"message\":\"Failed to call a function. Please adjust your prompt. See 'failed_generation' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"\\u003ctool_call\\u003e\\n\\u003cfunction=submit Deep research: Please research whether the U.S. Federal Reserve will adjust its policy rate at its June 2026 FOMC\"}}\n"
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3a61meaetm2mwgpa750tj",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.97,\"domain\":\"general\",\"intent\":\"Classify a static data schema/expectation as freshness-insensitive\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request is a static data validation spec with no dependence on current time, live facts, or external evidence.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 890,
+     "output_tokens": 172
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 native",
+   "model": "qwen/qwen3.8-27b",
+   "case": "orders",
+   "sample": 1,
+   "turn": 1,
+   "requestId": "4649471d72894ede",
+   "passed": true,
+   "failure": "",
+   "seconds": 49.0,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "equals",
+     "field": "status",
+     "value": "paid"
+    },
+    "summary": "Every item must have \"status\" equal to \"paid\".",
+    "tool": "propose_equals",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "me67mgffa"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 400,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3b37ke2jbk8ag6mgmdss7",
+     "error": "{\"error\":{\"message\":\"tool call validation failed: parameters for tool propose_equals did not match schema: errors: [missing properties: 'field']\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"\\u003ctool_call\\u003e\\n\\u003cfunction=propose_equals\\u003e\\n\\u003c parameter name=\\\"field\\\"\\u003e\\nstatus\\n\\u003c/parameter\\u003e\\n\\u003cparameter=literal_json\\u003e\\n\\\"paid\\\"\\n\\u003c/parameter\\u003e\\n\\u003c/function\\u003e\\n\\u003c/tool_call\\u003e\"}}\n"
+    },
+    {
+     "status": 400,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3b414eyra3ygbeja480rp",
+     "error": "{\"error\":{\"message\":\"tool call validation failed: parameters for tool propose_equals did not match schema: errors: [missing properties: 'literal_json', additionalProperties 'modal_json' not allowed]\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"\\u003ctool_call\\u003e\\n\\u003cfunction=propose_equals\\u003e\\n\\u003cparameter=field\\u003e\\nstatus\\n\\u003c/parameter\\u003e\\n\\u003cparameter=modal_json\\u003e\\n\\\"paid\\\"\\n\\u003c/parameter\\u003e\\n\\u003c/function\\u003e\\n\\u003c/tool_call\\u003e\"}}\n"
+    },
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3b54xenergkbfte34kmcb",
+     "retry_after": "19",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 6094, Requested 3014. Please try again in 18.068571428s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3br3pe9sravc6tew4p6rf",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_equals",
+       "arguments": "{\"field\":\"status\",\"literal_json\":\"paid\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 3100,
+     "output_tokens": 43
+    },
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3brt4e23vgdxrpj7xcqwz",
+     "retry_after": "7",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 6846, Requested 867. Please try again in 6.111428571s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3bzxwexeba2n1yqh8ndcy",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 867,
+     "output_tokens": 122
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 hybrid",
+   "model": "openai/gpt-oss-120b",
+   "case": "orders",
+   "sample": 1,
+   "turn": 1,
+   "requestId": "e360baff57bb44e9",
+   "passed": true,
+   "failure": "",
+   "seconds": 17.14,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "equals",
+     "field": "status",
+     "value": "paid"
+    },
+    "summary": "Every item must have \"status\" equal to \"paid\".",
+    "tool": "propose_equals",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "fc_50a3a374-be86-49a2-9e51-fb8bbb4d88c5"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3cqnrea1vzmcq749k8eq8",
+     "finish_reason": "stop",
+     "tool_calls": [],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2761,
+     "output_tokens": 182
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3crmee1da7vxc26ec6gvz",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_equals",
+       "arguments": "{\"field\":\"status\",\"literal_json\":\"\\\"paid\\\"\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2845,
+     "output_tokens": 235
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3csm8ekb95nd7re2dh5nm",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.99,\"domain\":\"general\",\"intent\":\"classify_freshness_sensitivity\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request asks only to assess the freshness sensitivity of a static JSON schema and expectation, which does not require any current or changing external data.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 588,
+     "output_tokens": 341
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 native",
+   "model": "openai/gpt-oss-120b",
+   "case": "orders",
+   "sample": 1,
+   "turn": 1,
+   "requestId": "c392db192f1841fd",
+   "passed": false,
+   "failure": "wrong_rule",
+   "seconds": 45.86,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "exists",
+     "field": "status"
+    },
+    "summary": "Every item must have \"status\" present.",
+    "tool": "propose_exists",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "fc_3647f2e9-229b-42cf-956b-85468086166e"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3eme4e0atdt9sdkgp8zbr",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_exists",
+       "arguments": "{\"field\":\"status\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2595,
+     "output_tokens": 290
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3enp4e019pr3w06twwekq",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.97,\"domain\":\"general\",\"intent\":\"freshness_classification\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request is about validating a static schema rule for order status, which does not depend on current or rapidly changing facts. No live data, dates, or external sources are required.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 567,
+     "output_tokens": 279
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 hybrid",
+   "model": "qwen/qwen3.8-27b",
+   "case": "continuation",
+   "sample": 1,
+   "turn": 2,
+   "requestId": "814e8ccbcdc94ace",
+   "passed": true,
+   "failure": "",
+   "seconds": 62.41,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "exists",
+     "field": "completed"
+    },
+    "summary": "Every item must have \"completed\" present.",
+    "tool": "propose_exists",
+    "agent": {
+     "session": "continued",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "94hkzds76"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 400,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3gn8keqhv6v6a9xt9xkh9",
+     "error": "{\"error\":{\"message\":\"tool call validation failed: parameters for tool propose_exists did not match schema: errors: [missing properties: 'field']\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"\\u003ctool_call\\u003e\\n\\u003cfunction=propose_exists\\u003e\\n\\u003c parameter\\n\\u003c/function\\u003e\\n\\u003c/tool_call\\u003e\"}}\n"
+    },
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3gpm8en6aepxhqf717h0g",
+     "retry_after": "13",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 4929, Requested 3517. Please try again in 12.394285714s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    },
+    {
+     "status": 400,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3h4vpe1nsexgqynez0cf4",
+     "error": "{\"error\":{\"message\":\"tool call validation failed: parameters for tool propose_exists did not match schema: errors: [missing properties: 'field']\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"\\u003ctool_call\\u003e\\n\\u003cfunction=propose_exists\\u003e\\n\\u003c parameter\\n\\u003cparameter name = \\\"field\\\"\\u003ecompleted\\u003c/\\n\\u003c/parameter\\u003e\\n\\u003c/function\\u003e\\n\\u003c/tool_call\\u003e\"}}\n"
+    },
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3h5nfe5j8e5b4cbv9jvn6",
+     "retry_after": "28",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 6650, Requested 3603. Please try again in 27.882857142s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3j1t3epctp81p9gc7nvk3",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_exists",
+       "arguments": "{\"field\":\"completed\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 3603,
+     "output_tokens": 28
+    },
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3j2hzezatcb21pk45wnbw",
+     "retry_after": "7",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 6803, Requested 904. Please try again in 6.06s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    },
+    {
+     "status": 400,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3j9rme929dsy6yxf1dz8b",
+     "error": "{\"error\":{\"message\":\"tool call validation failed: parameters for tool submit_output did not match schema: errors: [`/answer_mode`: expected string, but got array, `/domain`: expected string, but got array]\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"\\u003ctool_call\\u003e\\n\\u003cfunction=submit_output\\u003e\\n\\u003cparameter=answer_mode\\u003e\\n[\\\"local_only\\\"]\\n\\u003c/parameter\\u003e\\n\\u003cparameter=confidence\\u003e\\n0.78\\n\\u003c/parameter\\u003e\\n\\u003cparameter=domain\\u003e\\n[\\\"other\\\"]\\n\\u003c/parameter\\u003e\\n\\u003cparameter=needs_exact_date\\u003e\\nfalse\\n\\u"
+    },
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3jbjqexqr50tpfcprvhj1",
+     "retry_after": "5",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 6630, Requested 904. Please try again in 4.577142857s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 native",
+   "model": "qwen/qwen3.8-27b",
+   "case": "continuation",
+   "sample": 1,
+   "turn": 2,
+   "requestId": "27a78f516c774ad3",
+   "passed": true,
+   "failure": "",
+   "seconds": 11.19,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "type",
+     "field": "completed",
+     "type": "boolean"
+    },
+    "summary": "Every item must have \"completed\" of type boolean.",
+    "tool": "propose_type",
+    "agent": {
+     "session": "continued",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "kearyems8"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3rnp5e1crrrhq1awvymxz",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_type",
+       "arguments": "{\"field\":\"completed\",\"json_type\":\"boolean\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 3343,
+     "output_tokens": 40
+    },
+    {
+     "status": 400,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3rphne7ese0akfkb4gcc2",
+     "error": "{\"error\":{\"message\":\"tool call validation failed: parameters for tool submit_output did not match schema: errors: [`/domain`: expected string, but got null, `/answer_mode`: expected string, but got null]\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"\\u003ctool_call\\u003e\\n\\u003cfunction=submit_output\\u003e\\n\\u003cparameter=answer_mode\\u003e\\nnull\\n\\u003c/parameter\\u003e\\n\\u003cparameter=confidence\\u003e\\n1.0\\n\\u003c/parameter\\u003e\\n\\u003cparameter=domain\\u003e\\nnull\\n\\u003c/parameter\\u003e\\n\\u003cparameter=intent\\u003e\\npropose_exists\\n\\u003c/parameter\\u003e\\n\\"
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3rqm1ec5vn16ej0beg231",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.98,\"domain\":\"other\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The query is a local code-inference task: determine whether field \\\"completed\\\" (types: boolean) should use propose_type (from string \\\"completed\\\" -\\u003e boolean true) or propose_exists/propose_equals. This does not depend on current or external facts; it is answerable from the given metadata and conventions alone.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 881,
+     "output_tokens": 189
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 hybrid",
+   "model": "openai/gpt-oss-120b",
+   "case": "continuation",
+   "sample": 1,
+   "turn": 2,
+   "requestId": "7bc410105121446e",
+   "passed": true,
+   "failure": "",
+   "seconds": 10.7,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "type",
+     "field": "completed",
+     "type": "boolean"
+    },
+    "summary": "Every item must have \"completed\" of type boolean.",
+    "tool": "propose_type",
+    "agent": {
+     "session": "continued",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "fc_968ad803-54c1-4eb2-8228-96c426f41f42"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3ts5geferhfvvcyqpkmzv",
+     "finish_reason": "stop",
+     "tool_calls": [],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2990,
+     "output_tokens": 407
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3ttrser38y1exvvgnqb80",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_type",
+       "arguments": "{\"field\":\"completed\",\"json_type\":\"boolean\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 3074,
+     "output_tokens": 300
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3tvzge65sfe9tdrqx0d6r",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.99,\"domain\":\"general\",\"intent\":\"call_propose_function\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request is a static function call request without need for current or rapidly changing data.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 601,
+     "output_tokens": 360
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 native",
+   "model": "openai/gpt-oss-120b",
+   "case": "continuation",
+   "sample": 1,
+   "turn": 2,
+   "requestId": "465c0a382dc54ee3",
+   "passed": true,
+   "failure": "",
+   "seconds": 9.92,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "type",
+     "field": "completed",
+     "type": "boolean"
+    },
+    "summary": "Every item must have \"completed\" of type boolean.",
+    "tool": "propose_type",
+    "agent": {
+     "session": "continued",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "fc_d282b5cf-512d-4372-9148-2219301df119"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3wztbebgskfewwvmkrde4",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_type",
+       "arguments": "{\"field\":\"completed\",\"json_type\":\"boolean\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2843,
+     "output_tokens": 319
+    },
+    {
+     "status": 400,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3x124e87am11ns54txdm2",
+     "error": "{\"error\":{\"message\":\"Tool call validation failed: tool call validation failed: parameters for tool submit_output did not match schema: errors: [`/domain`: value must be one of 'general', 'finance', 'news', 'weather', 'regulation', 'shopping', 'sports', 'other']\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"submit_output\\\", \\\"arguments\\\": {\\n  \\\"intent\\\": \\\"propose_field\\\",\\n  \\\"domain\\\": \\\"technical\\\",\\n  \\\"time_sensitive\\\": false,\\n  \\\"needs_live_data\\\": false,\\n  \\\"needs_sources\\\": false,\\n  \\\"needs_exact_date\\\": false,\\n  \\\"answer_mode\\\": \\\"local"
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3x28ee9atpgf53ew2e38j",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.99,\"domain\":\"general\",\"intent\":\"function_call_proposal\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request is a static instruction to invoke a specific function with given field definitions; it does not depend on current or rapidly changing facts, nor does it require external verification or date-specific information.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 580,
+     "output_tokens": 375
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 hybrid",
+   "model": "qwen/qwen3.8-27b",
+   "case": "vague",
+   "sample": 1,
+   "turn": 1,
+   "requestId": "c66ea46de72947b1",
+   "passed": true,
+   "failure": "",
+   "seconds": 9.27,
+   "hardening": "on",
+   "result": {
+    "kind": "clarify",
+    "question": "What specific validation should apply to this JSON response \u2014 for example, which field must exist, have a type, or equal a literal?",
+    "options": [
+     "id",
+     "completed"
+    ],
+    "tool": "ask_clarification",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "not_used"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3xkhje85vp6er5jzpj81n",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "ask_clarification",
+       "arguments": "{\"candidate_fields\":\"id,completed\",\"question\":\"What specific validation should apply to this JSON response \u2014 for example, which field must exist, have a type, or equal a literal?\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 3150,
+     "output_tokens": 70
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b3xm97esksc3f86dwdnzyf",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.9,\"domain\":\"other\",\"intent\":\"confirming data schema validation for a structure with id number and completed boolean fields\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The user is asking for a semantic assessment of a static JSON schema and expectation; no current external facts or time-anchored context are required.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 871,
+     "output_tokens": 178
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 native",
+   "model": "qwen/qwen3.8-27b",
+   "case": "vague",
+   "sample": 1,
+   "turn": 1,
+   "requestId": "778c525968014abc",
+   "passed": true,
+   "failure": "",
+   "seconds": 23.93,
+   "hardening": "on",
+   "result": {
+    "kind": "clarify",
+    "question": "Which field and check do you want? For example: \u201ccompleted should always be true\u201d, \u201cid should be a number\u201d, or \u201ccompleted should exist on every item.\u201d",
+    "options": [
+     "id",
+     "completed"
+    ],
+    "tool": "ask_clarification",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "not_used"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3z4h6eb88r6z5z2xjmbzs",
+     "retry_after": "9",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 4967, Requested 2981. Please try again in 8.125714285s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3zdjhe458azz3p4pjtcef",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "ask_clarification",
+       "arguments": "{\"question\":\"Which field and check do you want? For example: \u201ccompleted should always be true\u201d, \u201cid should be a number\u201d, or \u201ccompleted should exist on every item.\u201d\"}"
+      }
+     ],
+     "text": "The expectation \u201cIt should be fine.\u201d is too vague to map to one concrete check. I need you to specify exactly which field you want validated and what the expected condition is.\n\n",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2981,
+     "output_tokens": 180
+    },
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3zee4ej7sm974a5p2kp5s",
+     "retry_after": "6",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on input tokens per minute (ITPM): Limit 7000, Used 6766, Requested 848. Please try again in 5.262857142s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b3zmmqe5kbcf1cyjtp0b5b",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 848,
+     "output_tokens": 23
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 hybrid",
+   "model": "openai/gpt-oss-120b",
+   "case": "vague",
+   "sample": 1,
+   "turn": 1,
+   "requestId": "be57295c305c467c",
+   "passed": true,
+   "failure": "",
+   "seconds": 10.95,
+   "hardening": "on",
+   "result": {
+    "kind": "clarify",
+    "question": "What specific check should be applied (e.g., existence, type, or value) and to which field (id or completed)?",
+    "options": [
+     "id",
+     "completed"
+    ],
+    "tool": "ask_clarification",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "not_used"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b405ase42tns1a8gw1jdgy",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "ask_clarification",
+       "arguments": "{\"candidate_fields\":\"id, completed\",\"question\":\"What specific check should be applied (e.g., existence, type, or value) and to which field (id or completed)?\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2725,
+     "output_tokens": 853
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b4085geqgvq4311z1d5ncw",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.99,\"domain\":\"general\",\"intent\":\"classify_freshness\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request concerns a static JSON schema definition and does not rely on current or rapidly changing facts.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 568,
+     "output_tokens": 248
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 native",
+   "model": "openai/gpt-oss-120b",
+   "case": "vague",
+   "sample": 1,
+   "turn": 1,
+   "requestId": "3f1375858e8a4e34",
+   "passed": true,
+   "failure": "",
+   "seconds": 10.25,
+   "hardening": "on",
+   "result": {
+    "kind": "clarify",
+    "question": "What specific checks (existence, type, or exact value) should be applied to the 'id' and 'completed' fields?",
+    "options": [
+     "id",
+     "completed"
+    ],
+    "tool": "ask_clarification",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "not_used"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b40sk9e2qrnrqntg39ynb4",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "ask_clarification",
+       "arguments": "{\"candidate_fields\":\"id, completed\",\"question\":\"What specific checks (existence, type, or exact value) should be applied to the 'id' and 'completed' fields?\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2559,
+     "output_tokens": 503
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b40vb7eaca59a5f9mw2adw",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.97,\"domain\":\"general\",\"intent\":\"classify_freshness_sensitivity\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request is about defining a static data schema and does not depend on current or rapidly changing facts. No live data, dates, or external sources are required.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 547,
+     "output_tokens": 285
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 hybrid",
+   "model": "qwen/qwen3.8-27b",
+   "case": "orders",
+   "sample": 2,
+   "turn": 1,
+   "requestId": "668354f73cfe4d91",
+   "passed": true,
+   "failure": "",
+   "seconds": 8.17,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "equals",
+     "field": "status",
+     "value": "paid"
+    },
+    "summary": "Every item must have \"status\" equal to \"paid\".",
+    "tool": "propose_equals",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "call_1490331a894a41c2addc6841e9cd6f91_1"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b41cdbepkbh7x7nyxaqmzk",
+     "finish_reason": "stop",
+     "tool_calls": [],
+     "text": "{\"tool_calls\": [{\"name\": \"propose_equals\", \"arguments\": {\"field\": \"status\", \"literal_json\": \"\\\"paid\\\"\"}}, {\"name\": \"propose_equals\", \"arguments\": {\"field\": \"status\", \"literal_json\": \"\\\"paid\\\"\", \"task_update\": {\"action\": \"start\", \"quote\": \"Every order must have status equal to \\\"paid\\\".\", \"objective\"",
+     "text_tool_call": true,
+     "task_update_in_reply": true,
+     "input_tokens": 3183,
+     "output_tokens": 137
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b41d3keqcrt3rc4txk6bbt",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 890,
+     "output_tokens": 143
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 native",
+   "model": "qwen/qwen3.8-27b",
+   "case": "orders",
+   "sample": 2,
+   "turn": 1,
+   "requestId": "b60db7b1509a4923",
+   "passed": false,
+   "failure": "http_429",
+   "seconds": 7.14,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "ProviderError",
+    "message": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Please retry shortly or check the provider quota/billing state and try again. Provider request ID: req_01m9b45vg7e2e9ed1z67xzzxvc."
+   },
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b45vg7e2e9ed1z67xzzxvc",
+     "retry_after": "693",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198411, Requested 3191. Please try again in 11m32.064s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "ProviderError",
+     "output_text": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Pleas"
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 hybrid",
+   "model": "openai/gpt-oss-120b",
+   "case": "orders",
+   "sample": 2,
+   "turn": 1,
+   "requestId": "9020283339d44098",
+   "passed": false,
+   "failure": "plain_text_no_tool",
+   "seconds": 11.62,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "Invalid",
+    "message": "Expected one tool proposal, got 0."
+   },
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b46bswezbafht6e8heyzz3",
+     "finish_reason": "stop",
+     "tool_calls": [],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2766,
+     "output_tokens": 256
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b46dnne5rs87y7qjyw957r",
+     "finish_reason": "stop",
+     "tool_calls": [],
+     "text": "The expectation can be enforced by requiring the **status** field to equal the string `\"paid\"` for every order.",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2850,
+     "output_tokens": 382
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b46f4eecpsdz65nba40f85",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.98,\"domain\":\"general\",\"intent\":\"classify_freshness_sensitivity\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request asks for a static classification of the given schema's freshness sensitivity, which does not depend on current or rapidly changing facts. No live data or date-specific information is required.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 588,
+     "output_tokens": 338
+    }
+   ],
+   "runs": [
+    {
+     "run_state": "completed",
+     "output_text": "openminion: The expectation can be enforced by requiring the **status** field to equal the string `\"paid\"` for every order."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 native",
+   "model": "openai/gpt-oss-120b",
+   "case": "orders",
+   "sample": 2,
+   "turn": 1,
+   "requestId": "ec0a90e46cee4ad3",
+   "passed": false,
+   "failure": "wrong_rule",
+   "seconds": 9.94,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "exists",
+     "field": "status"
+    },
+    "summary": "Every item must have \"status\" present.",
+    "tool": "propose_exists",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "fc_825e958c-bb26-4430-a538-7d41cb1ca3b1"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b476vge409319zm7mscqh1",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_exists",
+       "arguments": "{\"field\":\"status\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2607,
+     "output_tokens": 609
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b478vge58r6azy5p45w124",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.99,\"domain\":\"general\",\"intent\":\"freshness_classification\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request concerns static validation of order data schema and does not depend on current or rapidly changing facts; no external live data or precise dates are required.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 567,
+     "output_tokens": 271
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 hybrid",
+   "model": "qwen/qwen3.8-27b",
+   "case": "continuation",
+   "sample": 2,
+   "turn": 1,
+   "requestId": "3cd6934091534a25",
+   "passed": false,
+   "failure": "http_429",
+   "seconds": 7.46,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "ProviderError",
+    "message": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Please retry shortly or check the provider quota/billing state and try again. Provider request ID: req_01m9b4bpyzet7awk73vtwr6c1j."
+   },
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b4bpyzet7awk73vtwr6c1j",
+     "retry_after": "529",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197967, Requested 3256. Please try again in 8m48.336s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "ProviderError",
+     "output_text": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Pleas"
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 native",
+   "model": "qwen/qwen3.8-27b",
+   "case": "continuation",
+   "sample": 2,
+   "turn": 1,
+   "requestId": "b3504c305c174b21",
+   "passed": false,
+   "failure": "http_429",
+   "seconds": 6.97,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "ProviderError",
+    "message": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Please retry shortly or check the provider quota/billing state and try again. Provider request ID: req_01m9b4g3sve2ya4bhb71sr51zd."
+   },
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b4g3sve2ya4bhb71sr51zd",
+     "retry_after": "377",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197633, Requested 3238. Please try again in 6m16.272s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "ProviderError",
+     "output_text": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Pleas"
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 hybrid",
+   "model": "openai/gpt-oss-120b",
+   "case": "continuation",
+   "sample": 2,
+   "turn": 2,
+   "requestId": "0f26d4cdda864101",
+   "passed": true,
+   "failure": "",
+   "seconds": 10.61,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "exists",
+     "field": "completed"
+    },
+    "summary": "Every item must have \"completed\" present.",
+    "tool": "propose_exists",
+    "agent": {
+     "session": "continued",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "fc_48242173-5a00-4210-bc12-66df0359a325"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b4j3dke3cvz7r9zats8pyw",
+     "finish_reason": "stop",
+     "tool_calls": [],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2975,
+     "output_tokens": 317
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b4j4nfem88r9yxgaghrh05",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_exists",
+       "arguments": "{\"field\":\"completed\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 3059,
+     "output_tokens": 346
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b4j64we0rte8gp7sxfsa3d",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.99,\"domain\":\"general\",\"intent\":\"field_proposal\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request asks to propose a schema constraint for a static field; it does not depend on current or changing facts.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 601,
+     "output_tokens": 331
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 native",
+   "model": "openai/gpt-oss-120b",
+   "case": "continuation",
+   "sample": 2,
+   "turn": 2,
+   "requestId": "787a0256d35f4457",
+   "passed": true,
+   "failure": "",
+   "seconds": 9.69,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "exists",
+     "field": "completed"
+    },
+    "summary": "Every item must have \"completed\" present.",
+    "tool": "propose_exists",
+    "agent": {
+     "session": "continued",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "fc_8507e4a5-c771-40be-ba65-ef9a9392ed7f"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b4mavrez5vzy91q7j2g04a",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_exists",
+       "arguments": "{\"field\":\"completed\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2844,
+     "output_tokens": 214
+    },
+    {
+     "status": 400,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b4mcageft87b0va8xmxms6",
+     "error": "{\"error\":{\"message\":\"Tool choice is required, but model did not call a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"\"}}\n"
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b4md8aev5bdxe10n8dr3f8",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.99,\"domain\":\"general\",\"intent\":\"propose_field_operation\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request is to invoke a static function for field validation without requiring current or changing information.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 580,
+     "output_tokens": 302
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 hybrid",
+   "model": "qwen/qwen3.8-27b",
+   "case": "vague",
+   "sample": 2,
+   "turn": 1,
+   "requestId": "a74a2cdb10254b58",
+   "passed": false,
+   "failure": "http_429",
+   "seconds": 7.08,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "ProviderError",
+    "message": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Please retry shortly or check the provider quota/billing state and try again. Provider request ID: req_01m9b4rtt9e6ma7z8ahnn0eptt."
+   },
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b4rtt9e6ma7z8ahnn0eptt",
+     "retry_after": "118",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 196971, Requested 3302. Please try again in 1m57.936s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "ProviderError",
+     "output_text": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Pleas"
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 native",
+   "model": "qwen/qwen3.8-27b",
+   "case": "vague",
+   "sample": 2,
+   "turn": 1,
+   "requestId": "d19f5640295245a3",
+   "passed": true,
+   "failure": "",
+   "seconds": 46.81,
+   "hardening": "on",
+   "result": {
+    "kind": "clarify",
+    "question": "Which field should I assert, and how \u2014 exists, a specific JSON type, or an exact value (e.g., completed == true)?",
+    "options": [
+     "id",
+     "completed"
+    ],
+    "tool": "ask_clarification",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "not_used"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b4sb0ee1587ry7t4dm4amj",
+     "retry_after": "32",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 196933, Requested 3139. Please try again in 31.104s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    },
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b4tajae2487xnf68c35zp4",
+     "retry_after": "6",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 196858, Requested 3154. Please try again in 5.184s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b4tgpbe74vbvy1rbf44hd5",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "ask_clarification",
+       "arguments": "{\"candidate_fields\":\"id, completed\",\"question\":\"Which field should I assert, and how \u2014 exists, a specific JSON type, or an exact value (e.g., completed == true)?\"}"
+      }
+     ],
+     "text": "I need a bit more detail to build a check. The available fields are `id` and `completed`, but the expectation \u201cIt should be fine.\u201d doesn\u2019t specify which field to assert on, or what kind of assertion (presence, type, or exact value).\n\nWhich check do you want?\n\n",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2983,
+     "output_tokens": 133
+    },
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b4thnve7kb0xkpbyrsn3w1",
+     "retry_after": "423",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199959, Requested 1019. Please try again in 7m2.496s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 hybrid",
+   "model": "openai/gpt-oss-120b",
+   "case": "vague",
+   "sample": 2,
+   "turn": 1,
+   "requestId": "8d56299b6a614ac7",
+   "passed": true,
+   "failure": "",
+   "seconds": 10.32,
+   "hardening": "on",
+   "result": {
+    "kind": "clarify",
+    "question": "What specific condition should be enforced for the fields 'id' and 'completed'?",
+    "options": [
+     "id",
+     "completed"
+    ],
+    "tool": "ask_clarification",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "not_used"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b4v029e8mrr0s3hpxe534a",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "ask_clarification",
+       "arguments": "{\"question\":\"What specific condition should be enforced for the fields 'id' and 'completed'?\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2728,
+     "output_tokens": 675
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b4v1zyeenvw9netj4qcn6q",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.97,\"domain\":\"general\",\"intent\":\"classify_freshness\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request is to semantically classify the freshness sensitivity of a static JSON schema description, which does not depend on current or rapidly changing facts.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 568,
+     "output_tokens": 303
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 native",
+   "model": "openai/gpt-oss-120b",
+   "case": "vague",
+   "sample": 2,
+   "turn": 1,
+   "requestId": "839832c06e314fb5",
+   "passed": true,
+   "failure": "",
+   "seconds": 11.21,
+   "hardening": "on",
+   "result": {
+    "kind": "clarify",
+    "question": "What specific condition should be verified for the fields (e.g., existence, type, or exact value)?",
+    "options": [
+     "id",
+     "completed"
+    ],
+    "tool": "ask_clarification",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "not_used"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b4vknqemnsfrx02f7wcp4n",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "ask_clarification",
+       "arguments": "{\"candidate_fields\":\"id,completed\",\"question\":\"What specific condition should be verified for the fields (e.g., existence, type, or exact value)?\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2566,
+     "output_tokens": 406
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b4vp6besdavs13f024rgq1",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.99,\"domain\":\"general\",\"intent\":\"classify_freshness_sensitivity\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request concerns a static JSON schema definition with no dependence on current or rapidly changing facts; it can be answered without live verification.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 547,
+     "output_tokens": 375
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 hybrid",
+   "model": "qwen/qwen3.8-27b",
+   "case": "orders",
+   "sample": 3,
+   "turn": 1,
+   "requestId": "48a6ee7326364fe7",
+   "passed": false,
+   "failure": "http_429",
+   "seconds": 7.52,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "ProviderError",
+    "message": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Please retry shortly or check the provider quota/billing state and try again. Provider request ID: req_01m9b5056cegjtb4k1cqxf8625."
+   },
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b5056cegjtb4k1cqxf8625",
+     "retry_after": "1233",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199533, Requested 3320. Please try again in 20m32.496s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "ProviderError",
+     "output_text": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Pleas"
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 native",
+   "model": "qwen/qwen3.8-27b",
+   "case": "orders",
+   "sample": 3,
+   "turn": 1,
+   "requestId": "8dcb78216a2c4c32",
+   "passed": false,
+   "failure": "http_429",
+   "seconds": 7.29,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "ProviderError",
+    "message": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Please retry shortly or check the provider quota/billing state and try again. Provider request ID: req_01m9b54jfhezbsyh2w8c2bt4fq."
+   },
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b54jfhezbsyh2w8c2bt4fq",
+     "retry_after": "1032",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199198, Requested 3189. Please try again in 17m11.184s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "ProviderError",
+     "output_text": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Pleas"
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 hybrid",
+   "model": "openai/gpt-oss-120b",
+   "case": "orders",
+   "sample": 3,
+   "turn": 1,
+   "requestId": "00766e5a50aa443e",
+   "passed": true,
+   "failure": "",
+   "seconds": 8.85,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "equals",
+     "field": "status",
+     "value": "paid"
+    },
+    "summary": "Every item must have \"status\" equal to \"paid\".",
+    "tool": "propose_equals",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "fc_36b381df-ffe8-41dc-96eb-186c4044e2d1"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b552hkemv91h838kw354b0",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_equals",
+       "arguments": "{\"field\":\"status\",\"literal_json\":\"\\\"paid\\\"\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2756,
+     "output_tokens": 97
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b5535jep6bzr3g4pyn05d3",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.99,\"domain\":\"general\",\"intent\":\"classify_freshness\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request involves analyzing a static schema and expectation, which does not depend on current or rapidly changing facts.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 588,
+     "output_tokens": 463
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 native",
+   "model": "openai/gpt-oss-120b",
+   "case": "orders",
+   "sample": 3,
+   "turn": 1,
+   "requestId": "a2e9040a8860455e",
+   "passed": true,
+   "failure": "",
+   "seconds": 9.43,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "equals",
+     "field": "status",
+     "value": "paid"
+    },
+    "summary": "Every item must have \"status\" equal to \"paid\".",
+    "tool": "propose_equals",
+    "agent": {
+     "session": "new",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "fc_817dad78-0d9a-4281-addb-5c676484ef04"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b55m5we6s9jq0zvn44rsbv",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_equals",
+       "arguments": "{\"field\":\"status\",\"literal_json\":\"\\\"paid\\\"\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2593,
+     "output_tokens": 619
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b55nvdexyagz3fke632p8h",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.99,\"domain\":\"general\",\"intent\":\"data_validation\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request defines a static schema and validation rule for orders, which does not depend on current or rapidly changing facts.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 567,
+     "output_tokens": 273
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 native",
+   "model": "qwen/qwen3.8-27b",
+   "case": "continuation",
+   "sample": 3,
+   "turn": 1,
+   "requestId": "7d4222f3a27b45e0",
+   "passed": false,
+   "failure": "http_429",
+   "seconds": 7.09,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "ProviderError",
+    "message": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Please retry shortly or check the provider quota/billing state and try again. Provider request ID: req_01m9b5a3j4e27tsdxtfhpv7s34."
+   },
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b5a3j4e27tsdxtfhpv7s34",
+     "retry_after": "827",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198778, Requested 3135. Please try again in 13m46.416s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "ProviderError",
+     "output_text": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Pleas"
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 hybrid",
+   "model": "openai/gpt-oss-120b",
+   "case": "continuation",
+   "sample": 3,
+   "turn": 2,
+   "requestId": "e62341ba7d12451c",
+   "passed": true,
+   "failure": "",
+   "seconds": 9.48,
+   "hardening": "on",
+   "result": {
+    "kind": "rule",
+    "rule": {
+     "op": "type",
+     "field": "completed",
+     "type": "boolean"
+    },
+    "summary": "Every item must have \"completed\" of type boolean.",
+    "tool": "propose_type",
+    "agent": {
+     "session": "continued",
+     "runState": "cancelled_after_proposal",
+     "approvalGate": "held",
+     "approvalId": "fc_2478fcce-e8f8-49f0-a6d6-c6e29c9599cf"
+    }
+   },
+   "exception": null,
+   "calls": [
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b5c2neets9k1y4dvsnw8mf",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "propose_type",
+       "arguments": "{\"field\":\"completed\",\"json_type\":\"boolean\"}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 2974,
+     "output_tokens": 317
+    },
+    {
+     "status": 200,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "submit_output"
+     ],
+     "tool_schema_chars": 1221,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b5c3wwen1v9tfwpkwrxkaf",
+     "finish_reason": "tool_calls",
+     "tool_calls": [
+      {
+       "name": "submit_output",
+       "arguments": "{\"answer_mode\":\"local_only\",\"confidence\":0.99,\"domain\":\"general\",\"intent\":\"classify_freshness\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"reason\":\"The request is a static classification of freshness sensitivity for a developer instruction and does not depend on current or rapidly changing facts.\",\"time_sensitive\":false}"
+      }
+     ],
+     "text": "",
+     "text_tool_call": false,
+     "task_update_in_reply": false,
+     "input_tokens": 601,
+     "output_tokens": 391
+    }
+   ],
+   "runs": [
+    {
+     "raised": "RuntimeError",
+     "output_text": "Turn cancelled."
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 native",
+   "model": "openai/gpt-oss-120b",
+   "case": "continuation",
+   "sample": 3,
+   "turn": 1,
+   "requestId": "6c2a338773364a7a",
+   "passed": false,
+   "failure": "http_429",
+   "seconds": 7.39,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "ProviderError",
+    "message": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `openai/gpt-oss-120b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20...). Please retry shortly or check the provider quota/billing state and try again. Provider request ID: req_01m9b5k63fe9c938yepg4qqnp5."
+   },
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b5k63fe9c938yepg4qqnp5",
+     "retry_after": "1340",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198829, Requested 4272. Please try again in 22m19.632s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "ProviderError",
+     "output_text": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `openai/gpt-oss-120b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20...). Pleas"
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 qwen3.8-27b \u00b7 native",
+   "model": "qwen/qwen3.8-27b",
+   "case": "vague",
+   "sample": 3,
+   "turn": 1,
+   "requestId": "dbcd06ce119a4d3a",
+   "passed": false,
+   "failure": "http_429",
+   "seconds": 7.5,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "ProviderError",
+    "message": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Please retry shortly or check the provider quota/billing state and try again. Provider request ID: req_01m9b5qkbqekzt5ew4h4es8n0d."
+   },
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b5qkbqekzt5ew4h4es8n0d",
+     "retry_after": "370",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197755, Requested 3100. Please try again in 6m9.36s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "ProviderError",
+     "output_text": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `qwen/qwen3.8-27b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20000...). Pleas"
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 hybrid",
+   "model": "openai/gpt-oss-120b",
+   "case": "vague",
+   "sample": 3,
+   "turn": 1,
+   "requestId": "c274ab4de59c45ba",
+   "passed": false,
+   "failure": "http_429",
+   "seconds": 8.51,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "ProviderError",
+    "message": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `openai/gpt-oss-120b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20...). Please retry shortly or check the provider quota/billing state and try again. Provider request ID: req_01m9b5w1qxe2mvh8g3ezanmzqb."
+   },
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": true,
+     "request_id": "req_01m9b5w1qxe2mvh8g3ezanmzqb",
+     "retry_after": "562",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198157, Requested 3143. Please try again in 9m21.6s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "ProviderError",
+     "output_text": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `openai/gpt-oss-120b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20...). Pleas"
+    }
+   ],
+   "sdk_version": "0.1.25"
+  },
+  {
+   "target": "groq \u00b7 gpt-oss-120b \u00b7 native",
+   "model": "openai/gpt-oss-120b",
+   "case": "vague",
+   "sample": 3,
+   "turn": 1,
+   "requestId": "f82262289ee84cec",
+   "passed": false,
+   "failure": "http_429",
+   "seconds": 11.16,
+   "hardening": "on",
+   "result": null,
+   "exception": {
+    "type": "ProviderError",
+    "message": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `openai/gpt-oss-120b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20...). Please retry shortly or check the provider quota/billing state and try again. Provider request ID: req_01m9b60m39ejmbe6me70x37qea."
+   },
+   "calls": [
+    {
+     "status": 429,
+     "host": "api.groq.com",
+     "path": "/openai/v1/chat/completions",
+     "offered_tools": [
+      "ask_clarification",
+      "propose_equals",
+      "propose_exists",
+      "propose_type"
+     ],
+     "tool_schema_chars": 1602,
+     "task_update_offered": false,
+     "json_contract_in_prompt": false,
+     "request_id": "req_01m9b60m39ejmbe6me70x37qea",
+     "retry_after": "381",
+     "error": "{\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197810, Requested 3071. Please try again in 6m20.592s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+    }
+   ],
+   "runs": [
+    {
+     "raised": "ProviderError",
+     "output_text": "RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (groq rate limited: Rate limit reached for model `openai/gpt-oss-120b` in organization `<redacted>` service tier `on_demand` on tokens per day (TPD): Limit 20...). Pleas"
+    }
+   ],
+   "sdk_version": "0.1.25"
+  }
+ ]
+}

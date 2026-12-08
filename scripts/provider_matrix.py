@@ -159,7 +159,9 @@ def main() -> None:
         else:
             targets.append(target)
 
-    meta = {"date": dt.date.today().isoformat(), "python": platform.python_version(),
+    config_path = Path(args.config).resolve()
+    shown = config_path.relative_to(ROOT).as_posix() if config_path.is_relative_to(ROOT) else config_path.name
+    meta = {"date": dt.date.today().isoformat(), "python": platform.python_version(), "config": shown,
             "os": f"{platform.system()} {platform.release()}", "samples": samples, "not_tested": not_tested,
             "cases": {name: CASES[name]["desc"] for name in CASES}}
 

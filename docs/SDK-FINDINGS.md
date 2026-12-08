@@ -12,6 +12,7 @@ Searched the upstream tracker on 8 December 2026 before writing the status line 
 | 5 | A finished tool is recorded as "ended before tool call completed" | Bug | No matching issue found; report drafted |
 | 6 | Pinned memory blocks never reach a turn | Bug | No matching issue found; report drafted |
 | 7 | Scheduled tasks need the daemon and a model turn | Limitation | Documented behaviour |
+| 8 | Native tools are sent together with a "reply with JSON" instruction | Observation | Not filed: no measured effect on results |
 
 ## 1. No per-run cap on tool calls; “exactly one proposal” must live in the adapter
 
@@ -112,6 +113,12 @@ All of this is in `oryn/agent_worker.py::tolerate_stray_task_update` and covered
 ## 7. Scheduling fits agents that think on each tick, not deterministic checks
 
 `openminion cron create` stores an instruction that runs as a model turn inside the daemon; `cron run` only queues it, and without `openminion daemon start` nothing executes. We found no documented way to give a scheduled turn the functions an `Agent(tools=...)` holds in our process. A periodic Oryn check needs no model, so `python -m oryn.suite watch` does it. Probe: `python scripts/probes/cron_task.py`.
+
+## 8. The default Groq strategy asks for two tool-call formats at once
+
+With `tool_call_strategy: "hybrid"` (what `openminion setup --provider groq` writes), each request carries native `tools` **and** a system instruction to reply with `{"tool_calls": [...]}` JSON. In the first matrix `qwen3.8-27b` answered in that text form in 6 of 18 runs, and `gpt-oss` models five times called a tool named `json` that does not exist (Groq HTTP 400).
+
+We tested the obvious conclusion with an A/B against `"native"` ([TOOL-CALL-STRATEGY.md](TOOL-CALL-STRATEGY.md)). `native` removed the instruction and the text-form calls, but HTTP 400s occurred under both settings, the `json` error did not recur under either, and pass rates did not improve. **So we do not claim the instruction causes failures.** `qwen` was also cut short by rate limits, which makes this A/B small.
 
 ## Live results
 

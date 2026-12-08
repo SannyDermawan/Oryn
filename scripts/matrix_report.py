@@ -125,7 +125,7 @@ def render_markdown(meta: dict, runs: list[dict]) -> str:
         "## Reproduce",
         "",
         "```powershell",
-        "python scripts/provider_matrix.py --config scripts/matrix.toml",
+        f"python scripts/provider_matrix.py --config {meta.get('config', 'scripts/matrix.toml')}",
         "```",
         "",
     ]
