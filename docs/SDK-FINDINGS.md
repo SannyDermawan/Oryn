@@ -9,8 +9,8 @@ Searched the upstream tracker on 8 December 2026 before writing the status line 
 | 2 | Sessions persist under `OPENMINION_HOME` | Enhancement | No matching issue found |
 | 3 | Injected `task_update` drops correct tool calls | Bug | **Already reported:** [#719](https://github.com/openminion/openminion/issues/719), [#718](https://github.com/openminion/openminion/issues/718), [#895](https://github.com/openminion/openminion/issues/895), [#870](https://github.com/openminion/openminion/issues/870), [#927](https://github.com/openminion/openminion/issues/927), [#900](https://github.com/openminion/openminion/issues/900). Oryn confirms and adds measurements |
 | 4 | A clarification answer needs an explicit instruction | Rough edge | Related: [#941](https://github.com/openminion/openminion/issues/941); 0.1.26 adds `resume=True` |
-| 5 | A finished tool is recorded as "ended before tool call completed" | Bug | No matching issue found; report drafted |
-| 6 | Pinned memory blocks never reach a turn | Bug | No matching issue found; report drafted |
+| 5 | A finished tool is recorded as "ended before tool call completed" | Bug | Filed by Oryn: [#1164](https://github.com/openminion/openminion/issues/1164) |
+| 6 | Pinned memory blocks never reach a turn | Bug | Filed by Oryn: [#1165](https://github.com/openminion/openminion/issues/1165) |
 | 7 | Scheduled tasks need the daemon and a model turn | Limitation | Documented behaviour |
 | 8 | Native tools are sent together with a "reply with JSON" instruction | Observation | Not filed: no measured effect on results |
 

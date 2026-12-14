@@ -24,12 +24,12 @@ Add "including Cortensor Portal" only after a Portal run exists.
 | 0:30–1:30 | `/app`: Load Task #42, Interpret rule, the held proposal, Confirm & run | "I write what must stay true in one sentence. An OpenMinion agent proposes one strict rule. It sees field names and types, never values. Its approval gate holds the call until I confirm. Then plain Python checks every item: item 42, at /1/completed, is false." |
 | 1:30–2:15 | "How OpenMinion produced this" panel; then a vague sentence, the question, the answer; then `python -m oryn.suite watch examples/suites/tasks.json --every 5 --count 3` | "Tools with permissions, the approval gate, a session that carries a clarifying question, and run diagnostics. Confirmed rules are saved to a suite and rerun without any model." |
 | 2:15–3:15 | `docs/PROVIDER-MATRIX.md` | "The same cases across three models on OpenMinion 0.1.25, 54 runs. qwen passed 16 of 18, the gpt-oss models 10 and 12. The weak spot is knowing when to ask instead of guessing, which is why a person approves every rule." |
-| 3:15–3:45 | `python scripts/probes/cancel_after_tool.py`, then the memory probe; the upstream issues | "Two things we had not seen reported. A tool that already ran can be recorded as never completed. And pinned memory blocks never reach the model. Both reproduce without an API key." |
+| 3:15–3:45 | `python scripts/probes/cancel_after_tool.py`, then the memory probe; the upstream issues | "Two things we had not seen reported. A tool that already ran can be recorded as never completed. And pinned memory blocks never reach the model. Both are reported upstream, and both reproduce without an API key." |
 | 3:45–4:00 | README quick start, repository URL | "One script to run it. The code, the matrix and the reproductions are in the repository." |
 
 Not shown: on-chain anchoring (optional and not related to Cortensor).
 
-**Before recording:** fill in issue links and status in the 3:15 scene; use only numbers from the latest matrix.
+**Before recording:** show openminion/openminion #1164 and #1165 in the 3:15 scene and check their status; use only numbers from the latest matrix.
 
 ## DoraHacks description (draft)
 
@@ -41,7 +41,7 @@ Oryn compares two responses from the same endpoint. You describe what must stay 
 
 **OpenMinion 0.1 building blocks:** typed `Agent` with `@tool`, tool permissions, `approval_callback`, sessions, `cancel_event`, run diagnostics. We also tried memory blocks and cron, and explain why we do not use them.
 
-**What we found:** a provider matrix across three Groq models (54 runs on 0.1.25); two findings we did not find reported (a finished tool recorded as not completed after cancellation; pinned memory blocks never reaching a turn), each with a keyless reproduction; and extra measurements for the already-reported `task_update` problem.
+**What we found:** a provider matrix across three Groq models (54 runs on 0.1.25); two findings we did not find reported (a finished tool recorded as not completed after cancellation; pinned memory blocks never reaching a turn), each with a keyless reproduction and reported upstream (openminion/openminion #1164, #1165); and extra measurements for the already-reported `task_update` problem.
 
 Repository: https://github.com/SannyDermawan/Oryn
 
@@ -54,11 +54,12 @@ Repository: https://github.com/SannyDermawan/Oryn
 | Cancellation finding | `scripts/probes/cancel_after_tool.py`, `docs/SDK-FINDINGS.md` §5 |
 | Memory finding | `scripts/probes/memory_blocks.py`, `docs/SDK-FINDINGS.md` §6 |
 | task_update measurements | `docs/SDK-FINDINGS.md` §3, matrix case `task42-no-hardening` |
-| Upstream issues and PRs | none filed yet |
+| Upstream issues | [#1164](https://github.com/openminion/openminion/issues/1164), [#1165](https://github.com/openminion/openminion/issues/1165) (filed 14 December) |
+| Upstream PRs | none yet |
 
 ## Still open
 
-- File the two reports and the #719 comment; add links and status here and in the README.
+- The #719 comment with extra measurements (optional, not posted).
 - A fix PR once a maintainer confirms the intended behaviour (required for the bug bonus).
 - Cortensor Portal run (needs a key).
 - Record the video; redeploy.
