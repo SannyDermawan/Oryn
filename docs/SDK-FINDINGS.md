@@ -1,14 +1,14 @@
 # OpenMinion findings from building Oryn
 
-Found while building Oryn on `openminion` 0.1.24 and re-checked on 0.1.25 where noted (Python 3.14, Windows 11).
-Searched the upstream tracker on 8 December 2026 before writing the status line of each finding.
+Found while building Oryn on `openminion` 0.1.24 and re-checked on 0.1.25 and 0.1.26 where noted (Python 3.14, Windows 11).
+Searched the upstream tracker on 8 December 2026 before writing the status line of each finding, and again for #5 and #6 on 14 December.
 
 | # | Finding | Kind | Upstream |
 |---|---|---|---|
 | 1 | No per-run limit on tool calls | Enhancement | No matching issue found |
 | 2 | Sessions persist under `OPENMINION_HOME` | Enhancement | No matching issue found |
 | 3 | Injected `task_update` drops correct tool calls | Bug | **Already reported:** [#719](https://github.com/openminion/openminion/issues/719), [#718](https://github.com/openminion/openminion/issues/718), [#895](https://github.com/openminion/openminion/issues/895), [#870](https://github.com/openminion/openminion/issues/870), [#927](https://github.com/openminion/openminion/issues/927), [#900](https://github.com/openminion/openminion/issues/900). Oryn confirms and adds measurements |
-| 4 | A clarification answer needs an explicit instruction | Rough edge | Related: [#941](https://github.com/openminion/openminion/issues/941) |
+| 4 | A clarification answer needs an explicit instruction | Rough edge | Related: [#941](https://github.com/openminion/openminion/issues/941); 0.1.26 adds `resume=True` |
 | 5 | A finished tool is recorded as "ended before tool call completed" | Bug | No matching issue found; report drafted |
 | 6 | Pinned memory blocks never reach a turn | Bug | No matching issue found; report drafted |
 | 7 | Scheduled tasks need the daemon and a model turn | Limitation | Documented behaviour |
@@ -86,6 +86,8 @@ All of this is in `oryn/agent_worker.py::tolerate_stray_task_update` and covered
 
 **Checked again on 8 December** (`python scripts/probes/session_continuity.py`): the question is replayed on turn 2 because Oryn stops turn 1 early. A turn that completes is not replayed to a new `Agent` without a `thread_id`, which is what [#941](https://github.com/openminion/openminion/issues/941) describes.
 
+**0.1.26** adds `Agent.run(..., resume=True)`. In our probe a new `Agent` on the same `session_id` then received the completed first turn, including its tool call and result; without the flag it did not. Reproduce: `python scripts/probes/cancel_after_tool.py --resume` (the `control` lines). Oryn still runs on 0.1.24.
+
 **Suggestion.** A documented pattern for "answer to the agent's own question" turns, for example a typed `Agent.answer(question_id, value)` that carries the pending clarification, would make sessions predictable across models.
 
 ## 5. A tool that ran is recorded as not completed when it sets `cancel_event`
@@ -96,7 +98,7 @@ All of this is in `oryn/agent_worker.py::tolerate_stray_task_update` and covered
 
 **Actual.** The handler completes and its side effect happens, but the call is closed as `TURN_INTERRUPTED` — *"Turn ended before tool call completed."* — and the next turn on the session is told so. `modules/brain/adapters/tool/results.py` calls `raise_if_cancelled()` right after the handler returns. For a send or pay tool the model would be right to retry.
 
-**Reproduce** (no key): `python scripts/probes/cancel_after_tool.py`. Present in 0.1.24, 0.1.25 and the `dev` source.
+**Reproduce** (no key): `python scripts/probes/cancel_after_tool.py`. Present in 0.1.24, 0.1.25 and 0.1.26.
 
 **What Oryn does.** Nothing is at risk: its only affected tool asks a question. The proposer example cancels from the approval callback, where the tool has not run.
 
@@ -106,7 +108,7 @@ All of this is in `oryn/agent_worker.py::tolerate_stray_task_update` and covered
 
 **Actual.** The CLI returns `ok: true`, the block lists, and no model request ever contains it, with `runtime.memory_enabled` true or false. `ContextConfig.memory_blocks_enabled` is `False`, `load_config()` ignores its arguments, and no construction site passes another value.
 
-**Reproduce** (no key): `python scripts/probes/memory_blocks.py`. Verified on 0.1.25; the loader is the same on `dev`.
+**Reproduce** (no key): `python scripts/probes/memory_blocks.py`. Verified on 0.1.25 and 0.1.26.
 
 **What Oryn does.** Approved rules are kept in a plain suite file (`oryn/suite.py`) and rerun without a model.
 

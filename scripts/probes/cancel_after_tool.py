@@ -1,6 +1,7 @@
 """Is a tool that finished still reported as interrupted when it sets ``cancel_event``?
 
     python scripts/probes/cancel_after_tool.py            # uses the interpreter's openminion
+    python scripts/probes/cancel_after_tool.py --resume   # run 2 passes resume=True (0.1.26+)
 
 Self-contained apart from the scripted model next to it: one ``Agent``, one READ_ONLY
 tool that records a side effect and returns a receipt. Run 1 either sets ``cancel_event``
@@ -28,6 +29,7 @@ CHILD = """
     from openminion import Agent, tool
 
     config, session, mode, message = sys.argv[1:5]
+    extra = {"resume": True} if "resume" in sys.argv[5:] else {}
     stop = threading.Event()
     effects = []
 
@@ -48,7 +50,7 @@ CHILD = """
                tools=[ask_clarification, propose_equals]) as agent:
         try:
             result = agent.run(message, cancel_event=stop, timeout_seconds=60,
-                               approval_callback=lambda *a: False)
+                               approval_callback=lambda *a: False, **extra)
             state = result.run_state
         except Exception as exc:
             state = "raised " + type(exc).__name__
@@ -80,7 +82,8 @@ def main() -> None:
                 session = uuid.uuid4().hex
                 for turn, message in enumerate(("It should be fine.", "Thanks, continue."), start=1):
                     log.write_text("", encoding="utf-8")
-                    done = subprocess.run([sys.executable, str(script), config, session, mode, message], cwd=home,
+                    done = subprocess.run([sys.executable, str(script), config, session, mode, message,
+                                           *(["resume"] if turn == 2 and "--resume" in sys.argv else [])], cwd=home,
                                           env=env, capture_output=True, encoding="utf-8", timeout=120, check=False)
                     print(f"[{mode}] run {turn}: {done.stdout.strip() or done.stderr.strip()[-400:]}")
                     if turn == 2:

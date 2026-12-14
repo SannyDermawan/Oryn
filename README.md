@@ -145,7 +145,7 @@ sequenceDiagram
 | `Agent` + `@tool` | Typed agent, four tools, one decision per turn | ✅ Works. Accuracy depends heavily on the model, see the [provider matrix](#provider-matrix) |
 | Permissions (`min_scope`) | `READ_ONLY` question runs freely; proposals need approval | ✅ Works as documented |
 | Human approval (`approval_callback`) | Holds the proposal; the human confirms in the browser | ✅ Works. Also packaged as a [standalone example](examples/approval_gated_proposer) |
-| Sessions (`session_id`) | A clarifying answer continues the same session | ⚠️ Works after phrasing the answer as an instruction; a completed turn is not replayed ([#941](https://github.com/openminion/openminion/issues/941)) |
+| Sessions (`session_id`) | A clarifying answer continues the same session | ⚠️ Works after phrasing the answer as an instruction; on 0.1.24 a completed turn is not replayed ([#941](https://github.com/openminion/openminion/issues/941)); 0.1.26 adds `resume=True`, which replayed it in our probe |
 | Cancellation (`cancel_event`) | Stops the turn once the proposal is held | ⚠️ Saves a model call, but a tool that already ran is then recorded as not completed |
 | Diagnostics (`run_state`, `stats`, `run_id`) | Shown in the workspace | ✅ Works |
 | Providers (`openminion setup`) | Groq, three models | ⚠️ Works; free tier allows one or two runs a minute |
@@ -157,7 +157,7 @@ sequenceDiagram
 
 ## Findings and upstream contributions
 
-Searched the tracker on 8 December 2026 before assigning a status. Details and source references: [docs/SDK-FINDINGS.md](docs/SDK-FINDINGS.md).
+Searched the tracker on 8 December 2026 before assigning a status, and again for the two new findings on 14 December (both still reproduce on 0.1.26). Details and source references: [docs/SDK-FINDINGS.md](docs/SDK-FINDINGS.md).
 
 | # | Finding | Original or confirming | Reproduce (no key) | Status |
 |---|---|---|---|---|
