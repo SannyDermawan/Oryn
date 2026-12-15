@@ -161,8 +161,8 @@ Searched the tracker on 8 December 2026 before assigning a status, and again for
 
 | # | Finding | Original or confirming | Reproduce (no key) | Status |
 |---|---|---|---|---|
-| 5 | A tool that ran is recorded as "ended before tool call completed" when it sets `cancel_event`; a send or pay tool would look safe to retry | New | `python scripts/probes/cancel_after_tool.py` | Filed: [#1164](https://github.com/openminion/openminion/issues/1164) |
-| 6 | `memory blocks pin` succeeds, but the block never reaches a turn: `memory_blocks_enabled` cannot be turned on | New | `python scripts/probes/memory_blocks.py` | Filed: [#1165](https://github.com/openminion/openminion/issues/1165) |
+| 5 | A tool that ran is recorded as "ended before tool call completed" when it sets `cancel_event`; a send or pay tool would look safe to retry | New | `python scripts/probes/cancel_after_tool.py` | **Confirmed** by a maintainer: [#1164](https://github.com/openminion/openminion/issues/1164) |
+| 6 | `memory blocks pin` succeeds, but the block never reaches a turn: no supported configuration turns `memory_blocks_enabled` on | New | `python scripts/probes/memory_blocks.py` | **Confirmed** by a maintainer: [#1165](https://github.com/openminion/openminion/issues/1165) |
 | 3 | Injected `task_update` turns a correct tool call into "please restate the task"; Groq also rejects some values with HTTP 400 | Confirms [#719](https://github.com/openminion/openminion/issues/719), [#718](https://github.com/openminion/openminion/issues/718), [#895](https://github.com/openminion/openminion/issues/895) | matrix case `task42-no-hardening` | Data drafted for #719 |
 | 4 | A clarification answer needs an explicit instruction, and only an interrupted turn is replayed | Related to [#941](https://github.com/openminion/openminion/issues/941) | `python scripts/probes/session_continuity.py` | Documented |
 | 1 | No per-run limit on tool calls | Enhancement | – | Documented |

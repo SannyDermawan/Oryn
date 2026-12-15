@@ -9,8 +9,8 @@ Searched the upstream tracker on 8 December 2026 before writing the status line 
 | 2 | Sessions persist under `OPENMINION_HOME` | Enhancement | No matching issue found |
 | 3 | Injected `task_update` drops correct tool calls | Bug | **Already reported:** [#719](https://github.com/openminion/openminion/issues/719), [#718](https://github.com/openminion/openminion/issues/718), [#895](https://github.com/openminion/openminion/issues/895), [#870](https://github.com/openminion/openminion/issues/870), [#927](https://github.com/openminion/openminion/issues/927), [#900](https://github.com/openminion/openminion/issues/900). Oryn confirms and adds measurements |
 | 4 | A clarification answer needs an explicit instruction | Rough edge | Related: [#941](https://github.com/openminion/openminion/issues/941); 0.1.26 adds `resume=True` |
-| 5 | A finished tool is recorded as "ended before tool call completed" | Bug | Filed by Oryn: [#1164](https://github.com/openminion/openminion/issues/1164) |
-| 6 | Pinned memory blocks never reach a turn | Bug | Filed by Oryn: [#1165](https://github.com/openminion/openminion/issues/1165) |
+| 5 | A finished tool is recorded as "ended before tool call completed" | Bug | Filed by Oryn, **confirmed by a maintainer**: [#1164](https://github.com/openminion/openminion/issues/1164) |
+| 6 | Pinned memory blocks never reach a turn | Bug | Filed by Oryn, **confirmed by a maintainer**: [#1165](https://github.com/openminion/openminion/issues/1165) |
 | 7 | Scheduled tasks need the daemon and a model turn | Limitation | Documented behaviour |
 | 8 | Native tools are sent together with a "reply with JSON" instruction | Observation | Not filed: no measured effect on results |
 
@@ -100,15 +100,19 @@ All of this is in `oryn/agent_worker.py::tolerate_stray_task_update` and covered
 
 **Reproduce** (no key): `python scripts/probes/cancel_after_tool.py`. Present in 0.1.24, 0.1.25 and 0.1.26.
 
+**Upstream (15 December).** A maintainer reproduced it on `dev` at `9d06c026`, including replay after reopening the store, and noted one error in our report: no `tool.execution.failed` event is emitted on this path, because `except Exception` does not catch `asyncio.CancelledError`. A fix is on hold on their side; their next update is due by 22 December.
+
 **What Oryn does.** Nothing is at risk: its only affected tool asks a question. The proposer example cancels from the approval callback, where the tool has not run.
 
 ## 6. `openminion memory blocks pin` succeeds, but the block never reaches a turn
 
 **Case.** Keep the approved rules of an endpoint in agent memory.
 
-**Actual.** The CLI returns `ok: true`, the block lists, and no model request ever contains it, with `runtime.memory_enabled` true or false. `ContextConfig.memory_blocks_enabled` is `False`, `load_config()` ignores its arguments, and no construction site passes another value.
+**Actual.** The CLI returns `ok: true`, the block lists, and no model request contains it through any supported configuration, with `runtime.memory_enabled` true or false. `ContextConfig.memory_blocks_enabled` is `False`, `load_config()` ignores its arguments, and no construction site passes another value.
 
 **Reproduce** (no key): `python scripts/probes/memory_blocks.py`. Verified on 0.1.25 and 0.1.26.
+
+**Upstream (15 December).** A maintainer confirmed the configuration and bootstrap gap on `dev` at `9d06c026`, and noted that the context component does accept explicit constructor injection, so the limit is in how the runtime builds it. A fix is on hold on their side; they will revisit by 22 December.
 
 **What Oryn does.** Approved rules are kept in a plain suite file (`oryn/suite.py`) and rerun without a model.
 
