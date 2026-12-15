@@ -351,7 +351,7 @@ The image carries a sanitized agent config with no keys and no machine paths, an
 - Wire rule suites into CI: baseline from the main deployment, current from a preview.
 - Save a confirmed rule to a suite from the web app.
 - Portal as the default hosted model once tool calls are confirmed there.
-- Fix PRs for the two new findings once maintainers confirm the intended behaviour.
+- Fix PRs for the two new findings: both are confirmed by a maintainer, and upstream implementation is on hold (next update due 22 December).
 
 ## Dependencies and licenses
 
