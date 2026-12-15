@@ -102,6 +102,8 @@ All of this is in `oryn/agent_worker.py::tolerate_stray_task_update` and covered
 
 **Upstream (15 December).** A maintainer reproduced it on `dev` at `9d06c026`, including replay after reopening the store, and noted one error in our report: no `tool.execution.failed` event is emitted on this path, because `except Exception` does not catch `asyncio.CancelledError`. A fix is on hold on their side; their next update is due by 22 December.
 
+**Follow-up (15 December, evening).** The maintainer then checked the recovery ordering independently with a controlled run: the caller-side recovery wrote `TURN_INTERRUPTED` before the worker had finished, and the worker's real result later hit the existing session-event idempotency conflict, so reopening the session replayed the interrupted result. They agreed that moving the two cancellation checks is not enough and asked that any proposal keep to the existing execution, transcript and recovery owners and show how they settle on one terminal outcome while cancellation still stops later dispatch and model work. They did not adopt our run counts, and no competing implementation is being started.
+
 **What Oryn does.** Nothing is at risk: its only affected tool asks a question. The proposer example cancels from the approval callback, where the tool has not run.
 
 ## 6. `openminion memory blocks pin` succeeds, but the block never reaches a turn
@@ -112,7 +114,7 @@ All of this is in `oryn/agent_worker.py::tolerate_stray_task_update` and covered
 
 **Reproduce** (no key): `python scripts/probes/memory_blocks.py`. Verified on 0.1.25 and 0.1.26.
 
-**Upstream (15 December).** A maintainer confirmed the configuration and bootstrap gap on `dev` at `9d06c026`, and noted that the context component does accept explicit constructor injection, so the limit is in how the runtime builds it. A fix is on hold on their side; they will revisit by 22 December.
+**Upstream (15 December).** A maintainer confirmed the configuration and bootstrap gap on `dev` at `9d06c026`, and noted that the context component does accept explicit constructor injection, so the limit is in how the runtime builds it. A fix is on hold on their side; they will revisit by 22 December. After our reply they agreed the wording is consistent with the current bootstrap and factory owners: both the enable flag and the store wiring are needed. Our additional results are contributor evidence, not release qualification.
 
 **What Oryn does.** Approved rules are kept in a plain suite file (`oryn/suite.py`) and rerun without a model.
 
