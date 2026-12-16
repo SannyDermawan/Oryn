@@ -54,7 +54,7 @@ Built for [Cortensor Hackathon #5](https://dorahacks.io/hackathon/2418/detail) (
 | Public repository and README with setup and run instructions | This README, [Try it in two minutes](#try-it-in-two-minutes) |
 | Short explanation of the OpenMinion SDK workflow | [OpenMinion SDK workflow](#openminion-sdk-workflow) |
 | One working example | Task #42 ([run it](#try-it-in-two-minutes)), recorded in [Live results](#live-results) |
-| 1–5 minute demo video | _Link added with the submission PR_ |
+| 1–5 minute demo video | [Watch the demo (2:32)](https://youtu.be/X9Pf6O-rv8A) |
 | Building Blocks Tested: what was used, what worked, what did not | [Building blocks tested](#building-blocks-tested) |
 | What We Learned: actionable product feedback | [What we learned](#what-we-learned), details in [docs/SDK-FINDINGS.md](docs/SDK-FINDINGS.md) |
 | Bugs with steps, expected and actual behavior, safe evidence | [Findings and upstream contributions](#findings-and-upstream-contributions) |

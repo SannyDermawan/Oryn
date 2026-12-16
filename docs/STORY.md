@@ -1,4 +1,4 @@
-# Oryn: story, demo script and submission text
+# Oryn: story, demo video and submission text
 
 Keep this file current. Every number here must trace to the repository: request ids and runs in
 [`docs/matrix/`](matrix), tests in `tests/`, probes in `scripts/probes/`.
@@ -16,20 +16,9 @@ Add "including Cortensor Portal" only after a Portal run exists.
 1. **Product:** Oryn guards an API against value regressions: web app, PR report, rule suites for CI and schedules.
 2. **Contribution:** provider matrix, keyless bug reproductions, an approval-gated proposer example.
 
-## Video script (target 4:00, limit 1:00–5:00)
+## Demo video
 
-| Time | Screen | Voice-over |
-|---|---|---|
-| 0:00–0:30 | Landing page, "Status 200. Wrong data." cards | "This API answers 200. The task it returns used to be done, and now it is not. Nothing alerted, because the status code is fine." |
-| 0:30–1:30 | `/app`: Load Task #42, Interpret rule, the held proposal, Confirm & run | "I write what must stay true in one sentence. An OpenMinion agent proposes one strict rule. It sees field names and types, never values. Its approval gate holds the call until I confirm. Then plain Python checks every item: item 42, at /1/completed, is false." |
-| 1:30–2:15 | "How OpenMinion produced this" panel; then a vague sentence, the question, the answer; then `python -m oryn.suite watch examples/suites/tasks.json --every 5 --count 3` | "Tools with permissions, the approval gate, a session that carries a clarifying question, and run diagnostics. Confirmed rules are saved to a suite and rerun without any model." |
-| 2:15–3:15 | `docs/PROVIDER-MATRIX.md` | "The same cases across three models on OpenMinion 0.1.25, 54 runs. qwen passed 16 of 18, the gpt-oss models 10 and 12. The weak spot is knowing when to ask instead of guessing, which is why a person approves every rule." |
-| 3:15–3:45 | `python scripts/probes/cancel_after_tool.py`, then the memory probe; the upstream issues | "Two things we had not seen reported. A tool that already ran can be recorded as never completed. And pinned memory blocks never reach the model. A maintainer confirmed both, and both reproduce without an API key." |
-| 3:45–4:00 | README quick start, repository URL | "One script to run it. The code, the matrix and the reproductions are in the repository." |
-
-Not shown: on-chain anchoring (optional and not related to Cortensor).
-
-**Before recording:** show openminion/openminion #1164 and #1165 in the 3:15 scene and check their status; use only numbers from the latest matrix.
+[Oryn demo, 2:32](https://youtu.be/X9Pf6O-rv8A): the problem, how Oryn works, a real run in the app (agent waits are sped up and labelled), a vague sentence, rule suites against the tasks example and the Cortensor gateway, the 54-run matrix and the two confirmed upstream bugs. The narration is an ElevenLabs AI voice.
 
 ## DoraHacks description (draft)
 
@@ -44,6 +33,8 @@ Oryn compares two responses from the same endpoint. You describe what must stay 
 **What we found:** a provider matrix across three Groq models (54 runs on 0.1.25); two findings we did not find reported (a finished tool recorded as not completed after cancellation; pinned memory blocks never reaching a turn), each with a keyless reproduction reported upstream and confirmed by a maintainer (openminion/openminion #1164, #1165); and extra measurements for the already-reported `task_update` problem.
 
 Repository: https://github.com/SannyDermawan/Oryn
+
+Demo video: https://youtu.be/X9Pf6O-rv8A
 
 ## Evidence links
 
@@ -62,4 +53,4 @@ Repository: https://github.com/SannyDermawan/Oryn
 - The #719 comment with extra measurements (optional, not posted).
 - A fix PR (required for the bug bonus): upstream implementation is on hold, with updates due by 22 December, after the deadline.
 - Cortensor Portal run (needs a key).
-- Record the video; redeploy.
+- Redeploy the site (optional).
