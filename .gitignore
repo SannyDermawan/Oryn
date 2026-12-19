@@ -18,3 +18,6 @@ contracts/broadcast/*/31337/
 drafts/
 .matrix/
 .oryn/
+
+# Sanitized config referenced by the README (no keys)
+!deploy/agents.json
